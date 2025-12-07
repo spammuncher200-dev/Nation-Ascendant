@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { INITIAL_GAME_STATE, Nation, alienIcon } from "@/lib/game-data";
-import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye } from "lucide-react";
+import { INITIAL_GAME_STATE, Nation, alienIcon, Sector } from "@/lib/game-data";
+import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import worldMap from '@assets/Screenshot_2025-12-06_6.59.28_PM_1765073079815.png';
@@ -15,13 +15,49 @@ import tradeIcon from '@assets/generated_images/trade_or_cargo_icon.png';
 export default function Military() {
   const [gameState, setGameState] = useState(INITIAL_GAME_STATE);
   const [selectedNation, setSelectedNation] = useState<Nation | null>(null);
+  const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
   const [mapError, setMapError] = useState(false);
 
-  const handleAction = (action: string, nationId: string) => {
-    // In a real app, this would update state logic
-    console.log(`Action: ${action} against ${nationId}`);
-    // Simple mock update for UI feedback
+  const handleAction = (action: string, targetId: string) => {
+    // Simulation Logic for Map Conquest
+    if (action === 'conquer' && selectedSector) {
+        setGameState(prev => {
+            const newSectors = prev.mapSectors.map(s => 
+                s.id === selectedSector.id ? { ...s, ownerId: 'dwr' } : s
+            );
+            const dwrCount = newSectors.filter(s => s.ownerId === 'dwr').length;
+            const totalSectors = newSectors.length;
+            
+            return {
+                ...prev,
+                mapSectors: newSectors,
+                stats: {
+                    ...prev.stats,
+                    territoryControl: Math.round((dwrCount / totalSectors) * 100),
+                    militaryReadiness: Math.max(0, prev.stats.militaryReadiness - 10) // Cost to invade
+                }
+            };
+        });
+        alert(`Invasion of ${selectedSector.name} successful! Territory claimed for the Republic.`);
+        setSelectedSector(null);
+        return;
+    }
+
+    // Standard Nation actions
+    console.log(`Action: ${action} against ${targetId}`);
     alert(`${action.replace('_', ' ')} initiated against target! Deployment in progress.`);
+  };
+
+  const getSectorColor = (ownerId: string) => {
+      switch(ownerId) {
+          case 'dwr': return 'bg-primary/40 border-primary/60 hover:bg-primary/60';
+          case 'iron-syndicate': return 'bg-zinc-500/40 border-zinc-500/60 hover:bg-zinc-500/60';
+          case 'sacred-dominion': return 'bg-purple-600/40 border-purple-600/60 hover:bg-purple-600/60';
+          case 'crimson-corsairs': return 'bg-red-600/40 border-red-600/60 hover:bg-red-600/60';
+          case 'azure-technocracy': return 'bg-cyan-400/40 border-cyan-400/60 hover:bg-cyan-400/60';
+          case 'wandering-clans': return 'bg-green-700/40 border-green-700/60 hover:bg-green-700/60';
+          default: return 'bg-transparent border-white/10 hover:bg-white/10';
+      }
   };
 
   return (
@@ -73,12 +109,12 @@ export default function Military() {
                 </CardHeader>
                 <CardContent className="p-0 relative group">
                      {/* Interactive Map Display */}
-                    <div className="relative aspect-video bg-blue-950/50 overflow-hidden">
+                    <div className="relative aspect-video bg-blue-950/50 overflow-hidden select-none">
                         {!mapError ? (
                             <img 
                                 src={worldMap}
                                 alt="Strategic Map" 
-                                className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-all duration-500"
+                                className="w-full h-full object-cover opacity-90"
                                 onError={() => setMapError(true)}
                             />
                         ) : (
@@ -89,40 +125,91 @@ export default function Military() {
                             </div>
                         )}
                         
-                        {/* Interactive Map Overlays - Simulating territory zones */}
-                        <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                            <div className="border border-white/5 bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A1</span></div>
-                            <div className="border border-white/5 bg-red-500/10 flex items-center justify-center hover:bg-red-500/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A2</span></div>
-                            <div className="border border-white/5 bg-transparent flex items-center justify-center hover:bg-white/5 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A3</span></div>
-                            <div className="border border-white/5 bg-purple-500/10 flex items-center justify-center hover:bg-purple-500/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A4</span></div>
-                            {/* More grid cells... */}
-                        </div>
-
-                        {/* Overlay UI for Map */}
-                        <div className="absolute top-4 right-4 bg-black/80 backdrop-blur p-4 rounded border border-white/10 space-y-2 max-w-xs">
-                            <h4 className="text-xs font-bold text-gray-400 uppercase mb-2 border-b border-gray-700 pb-1">Territory Control</h4>
-                            <div className="flex items-center gap-2 text-sm">
-                                <div className="w-3 h-3 rounded-full bg-primary animate-pulse"></div>
-                                <span className="text-white font-mono truncate">D.W.R. (Home)</span>
-                                <span className="text-xs text-gray-400 ml-auto">{gameState.stats.territoryControl}%</span>
-                            </div>
-                            {gameState.neighbors.map(n => (
-                                <div key={n.id} className="flex items-center gap-2 text-sm">
-                                    <div className={`w-3 h-3 rounded-full ${
-                                        n.id === 'iron-syndicate' ? 'bg-zinc-500' : 
-                                        n.id === 'sacred-dominion' ? 'bg-purple-600' :
-                                        n.id === 'crimson-corsairs' ? 'bg-red-600' :
-                                        n.id === 'azure-technocracy' ? 'bg-cyan-400' : 'bg-green-700'
-                                    }`}></div>
-                                    <span className="text-gray-300 font-mono text-xs truncate max-w-[100px]">{n.name}</span>
-                                    <span className="text-xs text-gray-500 ml-auto">{n.territory}%</span>
-                                </div>
+                        {/* Interactive Grid Overlay */}
+                        <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 gap-0.5 p-0.5">
+                            {gameState.mapSectors.map((sector) => (
+                                <Tooltip key={sector.id}>
+                                    <TooltipTrigger asChild>
+                                        <div 
+                                            className={cn(
+                                                "border transition-all duration-200 flex items-center justify-center cursor-pointer backdrop-blur-[1px]",
+                                                getSectorColor(sector.ownerId),
+                                                selectedSector?.id === sector.id ? "ring-2 ring-white bg-white/20" : ""
+                                            )}
+                                            onClick={() => setSelectedSector(sector)}
+                                        >
+                                            <span className="text-[10px] font-mono text-white/70 bg-black/40 px-1 rounded">
+                                                {sector.id}
+                                            </span>
+                                            {sector.ownerId === 'dwr' && (
+                                                <div className="absolute bottom-2 right-2 w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_10px_theme(colors.primary.DEFAULT)]" />
+                                            )}
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="bottom">
+                                        <div className="text-xs font-bold">{sector.name}</div>
+                                        <div className="text-[10px] uppercase text-muted-foreground">Controlled by: {sector.ownerId}</div>
+                                    </TooltipContent>
+                                </Tooltip>
                             ))}
                         </div>
 
+                        {/* Map Controls / Selected Sector Info */}
+                        {selectedSector && (
+                            <div className="absolute bottom-4 right-4 bg-black/90 backdrop-blur p-4 rounded border border-white/10 space-y-3 w-64 z-20 shadow-2xl">
+                                <div className="flex justify-between items-start border-b border-white/10 pb-2">
+                                    <div>
+                                        <h4 className="text-sm font-bold text-white">{selectedSector.name}</h4>
+                                        <div className="text-xs text-gray-400 font-mono">Sector {selectedSector.id}</div>
+                                    </div>
+                                    <Badge variant={selectedSector.ownerId === 'dwr' ? 'default' : 'outline'}>
+                                        {selectedSector.ownerId === 'dwr' ? 'CONTROLLED' : 'FOREIGN'}
+                                    </Badge>
+                                </div>
+                                
+                                <div className="space-y-1 text-xs text-gray-300">
+                                    <div className="flex justify-between">
+                                        <span>Terrain Type:</span>
+                                        <span className="uppercase">{selectedSector.type}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span>Strategic Value:</span>
+                                        <span className="text-yellow-500">High</span>
+                                    </div>
+                                </div>
+
+                                {selectedSector.ownerId !== 'dwr' ? (
+                                    <Button 
+                                        className="w-full" 
+                                        size="sm" 
+                                        variant="destructive"
+                                        onClick={() => handleAction('conquer', selectedSector.id)}
+                                    >
+                                        <Crosshair className="w-3 h-3 mr-2" />
+                                        Authorize Invasion
+                                    </Button>
+                                ) : (
+                                    <Button className="w-full" size="sm" variant="secondary" disabled>
+                                        <Shield className="w-3 h-3 mr-2" />
+                                        Sector Secure
+                                    </Button>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Territory Legend */}
+                        <div className="absolute top-4 right-4 bg-black/80 backdrop-blur p-3 rounded border border-white/10 space-y-2 max-w-xs pointer-events-none">
+                            <h4 className="text-[10px] font-bold text-gray-400 uppercase mb-1 border-b border-gray-700 pb-1">Territory Control</h4>
+                            <div className="flex items-center gap-2 text-xs">
+                                <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+                                <span className="text-white font-mono truncate">D.W.R. (You)</span>
+                                <span className="text-[10px] text-gray-400 ml-auto">{gameState.stats.territoryControl}%</span>
+                            </div>
+                        </div>
+
                         {/* Alien Threat Indicator */}
-                        <div className="absolute bottom-4 left-4 animate-pulse">
-                             <Badge variant="outline" className="border-purple-500/50 text-purple-400 bg-purple-950/20 backdrop-blur hover:bg-purple-900/40 cursor-pointer transition-colors">
+                        <div className="absolute bottom-4 left-4 animate-pulse pointer-events-none">
+                             <Badge variant="outline" className="border-purple-500/50 text-purple-400 bg-purple-950/20 backdrop-blur">
                                 <AlertTriangle className="w-3 h-3 mr-2" />
                                 Unidentified Signals Detected in Sector 7
                              </Badge>

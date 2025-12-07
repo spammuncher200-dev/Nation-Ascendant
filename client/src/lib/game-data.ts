@@ -46,7 +46,36 @@ export interface GameState {
     sightings: number;
     researchProgress: number;
   };
+  mapSectors: Sector[];
 }
+
+export interface Sector {
+  id: string;
+  name: string;
+  ownerId: string; // 'dwr' | 'iron-syndicate' | etc. | 'unclaimed'
+  type: 'land' | 'ocean' | 'island' | 'resource';
+  gridPos: { x: number, y: number }; // Simple grid coordinate 0-3, 0-2
+}
+
+export const INITIAL_SECTORS: Sector[] = [
+    // Row 0
+    { id: 'A1', name: 'Northern Wastes', ownerId: 'unclaimed', type: 'land', gridPos: { x: 0, y: 0 } },
+    { id: 'A2', name: 'Iron Heartland', ownerId: 'iron-syndicate', type: 'land', gridPos: { x: 1, y: 0 } },
+    { id: 'A3', name: 'Iron Coast', ownerId: 'iron-syndicate', type: 'land', gridPos: { x: 2, y: 0 } },
+    { id: 'A4', name: 'Azure Isles', ownerId: 'azure-technocracy', type: 'island', gridPos: { x: 3, y: 0 } },
+    
+    // Row 1
+    { id: 'B1', name: 'Nomad Plains', ownerId: 'wandering-clans', type: 'land', gridPos: { x: 0, y: 1 } },
+    { id: 'B2', name: 'Central Conflict Zone', ownerId: 'unclaimed', type: 'land', gridPos: { x: 1, y: 1 } },
+    { id: 'B3', name: 'New Liberty (Capital)', ownerId: 'dwr', type: 'land', gridPos: { x: 2, y: 1 } },
+    { id: 'B4', name: 'Eastern Archipelago', ownerId: 'dwr', type: 'island', gridPos: { x: 3, y: 1 } },
+    
+    // Row 2
+    { id: 'C1', name: 'Sacred Highlands', ownerId: 'sacred-dominion', type: 'land', gridPos: { x: 0, y: 2 } },
+    { id: 'C2', name: 'Sacred Coast', ownerId: 'sacred-dominion', type: 'land', gridPos: { x: 1, y: 2 } },
+    { id: 'C3', name: 'Pirate Waters', ownerId: 'crimson-corsairs', type: 'ocean', gridPos: { x: 2, y: 2 } },
+    { id: 'C4', name: 'Deep Ocean Rig', ownerId: 'crimson-corsairs', type: 'resource', gridPos: { x: 3, y: 2 } },
+];
 
 export interface Law {
   id: string;
@@ -60,6 +89,7 @@ export interface Law {
 export const INITIAL_GAME_STATE: GameState = {
   year: 1,
   phase: 1,
+  mapSectors: INITIAL_SECTORS,
   stats: {
     approval: 65,
     workerOwnership: 15,
