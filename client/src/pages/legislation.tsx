@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Law } from "@/lib/game-data";
 import { useGame } from "@/context/game-context";
-import { CheckCircle2, Lock, Clock, Gavel } from "lucide-react";
+import { CheckCircle2, Lock, Clock, Gavel, Scale, FileText, ChevronRight, Fingerprint } from "lucide-react";
 
 export default function Legislation() {
   const { gameState, setGameState } = useGame();
@@ -25,22 +25,29 @@ export default function Legislation() {
 
   return (
     <Layout>
-      <div className="mb-8">
-        <h2 className="text-4xl font-display text-primary mb-2">Legislation & Rights</h2>
-        <p className="text-muted-foreground">
-          Manage the constitution and enact laws to transition the republic.
+      <div className="mb-8 border-b border-white/10 pb-6">
+        <div className="flex items-center gap-2 text-primary mb-1">
+            <Scale className="w-5 h-5" />
+            <span className="text-xs font-mono uppercase tracking-widest">Judicial Archives // Law Database</span>
+        </div>
+        <h2 className="text-4xl font-display text-white tracking-tight uppercase">Legislation & Rights</h2>
+        <p className="text-gray-400 font-mono text-sm">
+          Active Constitution: <span className="text-white font-bold">DWR-2024-V2</span> // Amendments: <span className="text-primary">{laws.filter(l => l.status === 'enacted').length}</span>
         </p>
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid gap-8">
         {["Article 1", "Article 2", "Article 3", "Article 4", "Article 5", "Article 7"].map((article) => {
             const articleLaws = laws.filter(l => l.article === article);
             if (articleLaws.length === 0) return null;
 
             return (
                 <div key={article} className="space-y-4">
-                    <h3 className="text-xl font-bold border-b border-border pb-2 text-foreground/80">{article}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 border-b border-white/10 pb-2">
+                        <FileText className="w-4 h-4 text-gray-500" />
+                        <h3 className="text-lg font-mono font-bold text-white uppercase tracking-wider">{article}</h3>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
                         {articleLaws.map(law => (
                             <LawCard key={law.id} law={law} onEnact={() => toggleLawStatus(law.id)} />
                         ))}
@@ -59,31 +66,50 @@ function LawCard({ law, onEnact }: { law: Law, onEnact: () => void }) {
     const isPending = law.status === 'pending';
 
     return (
-        <Card className={`transition-all duration-300 ${isEnacted ? 'bg-primary/5 border-primary/20' : ''} ${isLocked ? 'opacity-70 bg-muted/50' : ''}`}>
-            <CardHeader className="pb-2">
-                <div className="flex justify-between items-start gap-4">
-                    <CardTitle className="text-lg leading-tight">{law.title}</CardTitle>
+        <Card className={`transition-all duration-300 border backdrop-blur-sm group relative overflow-hidden
+            ${isEnacted ? 'bg-green-950/20 border-green-500/30' : ''} 
+            ${isPending ? 'bg-amber-950/10 border-amber-500/30 hover:bg-amber-950/20' : ''}
+            ${isLocked ? 'opacity-60 bg-zinc-900/50 border-white/5 grayscale' : ''}
+        `}>
+            {isEnacted && <div className="absolute top-0 right-0 w-20 h-20 bg-green-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />}
+            
+            <CardHeader className="pb-3">
+                <div className="flex justify-between items-start gap-4 relative z-10">
+                    <CardTitle className={`text-base font-display tracking-wide leading-tight ${isEnacted ? 'text-green-100' : 'text-white'}`}>
+                        {law.title}
+                    </CardTitle>
                     <StatusBadge status={law.status} />
                 </div>
-                <CardDescription>{law.description}</CardDescription>
+                <CardDescription className="font-mono text-xs text-gray-400 mt-2 leading-relaxed">
+                    {law.description}
+                </CardDescription>
             </CardHeader>
-            <CardFooter className="pt-2">
+            <CardFooter className="pt-2 pb-4 relative z-10">
                 {isPending && (
-                    <Button onClick={onEnact} className="w-full gap-2" variant="default">
-                        <Gavel className="w-4 h-4" />
-                        Enact Legislation
+                    <Button 
+                        onClick={onEnact} 
+                        className="w-full gap-2 bg-amber-600 hover:bg-amber-500 text-black font-bold uppercase text-xs tracking-wider shadow-[0_0_10px_rgba(245,158,11,0.3)] border-none h-9"
+                    >
+                        <Gavel className="w-3 h-3" />
+                        Ratify Law
+                        <ChevronRight className="w-3 h-3 ml-auto opacity-50" />
                     </Button>
                 )}
                 {isEnacted && (
-                    <div className="text-xs text-primary font-medium flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Active Law of the Republic
+                    <div className="w-full flex items-center justify-between text-xs font-mono bg-green-950/30 p-2 rounded border border-green-500/20 text-green-400">
+                        <span className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3" />
+                            ACTIVE LEGISLATION
+                        </span>
+                        <Fingerprint className="w-3 h-3 opacity-50" />
                     </div>
                 )}
                 {isLocked && (
-                    <div className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                        <Lock className="w-3 h-3" />
-                        Requires Phase {law.phaseRequired}
+                    <div className="w-full flex items-center justify-between text-xs font-mono bg-black/40 p-2 rounded border border-white/5 text-gray-500">
+                         <span className="flex items-center gap-2">
+                            <Lock className="w-3 h-3" />
+                            REQUIRES PHASE {law.phaseRequired}
+                        </span>
                     </div>
                 )}
             </CardFooter>
@@ -92,7 +118,19 @@ function LawCard({ law, onEnact }: { law: Law, onEnact: () => void }) {
 }
 
 function StatusBadge({ status }: { status: Law['status'] }) {
-    if (status === 'enacted') return <Badge className="bg-green-600 hover:bg-green-700"><CheckCircle2 className="w-3 h-3 mr-1" /> Enacted</Badge>
-    if (status === 'pending') return <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 border-amber-200"><Clock className="w-3 h-3 mr-1" /> Pending</Badge>
-    return <Badge variant="outline" className="bg-gray-100 text-gray-500"><Lock className="w-3 h-3 mr-1" /> Locked</Badge>
+    if (status === 'enacted') return (
+        <Badge className="bg-green-500/20 text-green-400 border-green-500/50 uppercase tracking-wider text-[10px] font-mono hover:bg-green-500/30">
+            Enacted
+        </Badge>
+    )
+    if (status === 'pending') return (
+        <Badge variant="secondary" className="bg-amber-500/20 text-amber-500 border-amber-500/50 uppercase tracking-wider text-[10px] font-mono hover:bg-amber-500/30">
+            Pending Vote
+        </Badge>
+    )
+    return (
+        <Badge variant="outline" className="bg-zinc-800 text-zinc-500 border-zinc-700 uppercase tracking-wider text-[10px] font-mono">
+            Locked
+        </Badge>
+    )
 }
