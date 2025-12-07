@@ -1,12 +1,32 @@
 import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useGame } from "@/context/game-context";
+import { useToast } from "@/hooks/use-toast";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { TrendingUp, Users, Building2, Wallet, DollarSign, Briefcase, LineChart, ArrowUpRight, ArrowDownRight, Terminal } from "lucide-react";
 
 export default function Economy() {
-  const { gameState } = useGame();
+  const { gameState, setGameState } = useGame();
+  const { toast } = useToast(); // Needs import
+
+  const handleStimulus = () => {
+    const cost = 10;
+    if (gameState.stats.treasury < cost) {
+         // Show error (would need toast import)
+         return;
+    }
+    setGameState(prev => ({
+        ...prev,
+        stats: {
+            ...prev.stats,
+            treasury: prev.stats.treasury - cost,
+            approval: Math.min(100, prev.stats.approval + 5),
+            unemployment: Math.max(0, prev.stats.unemployment - 1)
+        }
+    }));
+  };
 
   // Dynamic economy simulation based on game state
   const wealthData = [
@@ -48,10 +68,20 @@ export default function Economy() {
              Transition Monitor: <span className="text-amber-500">Active</span> // Market Status: <span className="text-green-500">Stable</span>
             </p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
+             <Button 
+                onClick={handleStimulus}
+                disabled={gameState.stats.treasury < 10}
+                className="bg-amber-600 hover:bg-amber-500 text-black font-bold uppercase tracking-wider h-12"
+            >
+                <DollarSign className="w-4 h-4 mr-2" />
+                Stimulus ($10B)
+            </Button>
             <div className="bg-black/40 border border-white/10 px-4 py-2 rounded text-right">
-                <div className="text-[10px] text-gray-500 font-mono uppercase">GDP (Billions)</div>
-                <div className="text-xl font-mono font-bold text-white">$4,293.4 <span className="text-green-500 text-xs">+4.2%</span></div>
+                <div className="text-[10px] text-gray-500 font-mono uppercase">Treasury</div>
+                <div className={`text-xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
+                    ${gameState.stats.treasury.toFixed(1)}B
+                </div>
             </div>
         </div>
       </div>

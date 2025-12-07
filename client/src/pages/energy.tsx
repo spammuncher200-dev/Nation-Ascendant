@@ -13,6 +13,17 @@ export default function Energy() {
   const mix = gameState.stats.energyMix;
 
   const handleAuthorizeReactor = () => {
+    const cost = 5;
+    
+    if (gameState.stats.treasury < cost) {
+      toast({
+        title: "Insufficient Funds",
+        description: "Cannot afford reactor construction costs ($5B).",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (mix.nuclear >= 60) {
       toast({
         title: "Maximum Capacity Reached",
@@ -31,6 +42,7 @@ export default function Energy() {
         ...prev,
         stats: {
           ...prev.stats,
+          treasury: prev.stats.treasury - cost,
           energyMix: {
             ...prev.stats.energyMix,
             nuclear: newNuclear,
@@ -42,7 +54,7 @@ export default function Energy() {
 
     toast({
       title: "Construction Authorized",
-      description: "New nuclear reactor construction has begun. Fossil fuel dependence will decrease.",
+      description: `New nuclear reactor construction has begun. Cost: $${cost}B.`,
       className: "bg-yellow-950 border-yellow-800 text-yellow-100"
     });
   };
@@ -60,7 +72,13 @@ export default function Energy() {
              Grid Load: <span className="text-yellow-500">94%</span> // Stability: <span className="text-green-500">Nominal</span>
             </p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
+             <div className="bg-black/40 border border-white/10 px-4 py-2 rounded text-right">
+                <div className="text-[10px] text-gray-500 font-mono uppercase">Treasury</div>
+                <div className={`text-xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
+                    ${gameState.stats.treasury.toFixed(1)}B
+                </div>
+            </div>
              <div className="bg-black/40 border border-white/10 px-4 py-2 rounded text-right">
                 <div className="text-[10px] text-gray-500 font-mono uppercase">Total Output</div>
                 <div className="text-xl font-mono font-bold text-white flex items-center gap-2">
