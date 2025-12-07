@@ -11,9 +11,13 @@ import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import worldMap from '@assets/Screenshot_2025-12-06_6.59.28_PM_1765073079815.png';
 import { EventModal } from "@/components/game/event-modal";
+import { ProjectsModal } from "@/components/game/projects-modal";
+import { useState } from "react";
+import { Pickaxe } from "lucide-react";
 
 export default function Dashboard() {
   const { gameState, isAdvancing, advanceTurn } = useGame();
+  const [projectsOpen, setProjectsOpen] = useState(false);
 
   const currentPhaseInfo = PHASE_DESCRIPTIONS[gameState.phase];
 
@@ -34,6 +38,7 @@ export default function Dashboard() {
   return (
     <Layout>
       <EventModal />
+      <ProjectsModal open={projectsOpen} onOpenChange={setProjectsOpen} />
       <div className="flex justify-between items-end mb-8 border-b border-white/10 pb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-primary mb-1">
@@ -46,6 +51,15 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex gap-4 items-center">
+             <Button
+                variant="outline"
+                className="bg-black/40 border-amber-500/50 text-amber-500 hover:bg-amber-500/10 hover:text-amber-400 font-mono uppercase tracking-widest text-xs h-10"
+                onClick={() => setProjectsOpen(true)}
+            >
+                <Pickaxe className="mr-2 h-4 w-4" />
+                National Projects
+            </Button>
+
             <div className="text-right hidden md:block">
                 <div className="text-xs text-gray-500 font-mono uppercase">System Status</div>
                 <div className="text-green-500 font-bold tracking-widest text-sm flex items-center justify-end gap-2">

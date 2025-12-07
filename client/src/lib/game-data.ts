@@ -56,9 +56,22 @@ export interface GameState {
     researchProgress: number;
   };
   currentEvent?: GameEvent;
+  projects: Project[];
   mapSectors: Sector[];
   gameOver?: boolean;
   gameOverReason?: string;
+}
+
+export interface Project {
+    id: string;
+    title: string;
+    description: string;
+    cost: number; // Billions
+    duration: number; // Years
+    progress: number; // Years completed
+    status: 'locked' | 'available' | 'active' | 'completed';
+    effectDescription: string;
+    category: 'infrastructure' | 'science' | 'military' | 'culture';
 }
 
 export interface GameEvent {
@@ -235,6 +248,157 @@ export const GAME_EVENTS: GameEvent[] = [
               }
           }
       ]
+  },
+  // NEW EVENTS
+  {
+      id: 'pandemic_scare',
+      title: 'Viral Outbreak',
+      description: 'A new strain of flu is spreading rapidly in the capital. Hospitals are overwhelmed.',
+      choices: [
+          {
+              text: 'Lockdown the city',
+              effectDescription: 'Economy -10%, Approval -5, Health crisis averted',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      budgetSurplus: state.stats.budgetSurplus - 2, // Immediate economic hit
+                      approval: Math.max(0, state.stats.approval - 5)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "City lockdown enforced to stop virus spread.", type: 'general' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Keep economy open',
+              effectDescription: 'Approval -15, Economy stable, Risk of deaths',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      approval: Math.max(0, state.stats.approval - 15)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Economy kept open despite health risks. Public is angry.", type: 'general' }, ...state.logs]
+              })
+          }
+      ]
+  },
+  {
+      id: 'tech_sabotage',
+      title: 'Industrial Sabotage',
+      description: 'Our main geothermal plant has been sabotaged! Evidence points to Iron Syndicate agents.',
+      choices: [
+          {
+              text: 'Publicly accuse the Syndicate',
+              effectDescription: 'Relations -20, Threat Level increases',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      threatLevel: 'elevated' as ThreatLevel
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "We publicly accused the Iron Syndicate of sabotage.", type: 'diplomacy' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Cover it up and repair quietly',
+              effectDescription: 'Treasury -5B, No diplomatic fallout',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      treasury: state.stats.treasury - 5
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Sabotage covered up to maintain peace.", type: 'general' }, ...state.logs]
+              })
+          }
+      ]
+  },
+  {
+      id: 'cultural_festival',
+      title: 'Grand Cultural Festival',
+      description: 'Citizens want to organize a massive festival celebrating our democratic values.',
+      choices: [
+          {
+              text: 'Fund the festival',
+              effectDescription: 'Treasury -2B, Approval +10',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      treasury: state.stats.treasury - 2,
+                      approval: Math.min(100, state.stats.approval + 10)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "National festival boosts morale!", type: 'general' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Decline funding',
+              effectDescription: 'Approval -2, Save money',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      approval: Math.max(0, state.stats.approval - 2)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Festival funding denied.", type: 'economy' }, ...state.logs]
+              })
+          }
+      ]
+  },
+  {
+      id: 'refugee_crisis',
+      title: 'Refugee Crisis',
+      description: 'Refugees from the Iron Syndicate are fleeing their oppressive regime and arriving at our borders.',
+      choices: [
+          {
+              text: 'Welcome them all',
+              effectDescription: 'Population growth, Approval +5, Relations -10',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      approval: Math.min(100, state.stats.approval + 5),
+                      workerOwnership: Math.max(0, state.stats.workerOwnership - 2) // Slight dilution initially
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Refugees welcomed with open arms.", type: 'diplomacy' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Turn them away',
+              effectDescription: 'Approval -10, Relations stable',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      approval: Math.max(0, state.stats.approval - 10)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Border closed to refugees.", type: 'diplomacy' }, ...state.logs]
+              })
+          }
+      ]
+  },
+  {
+      id: 'mineral_deposit',
+      title: 'Rare Earth Discovery',
+      description: 'Geologists have found a massive deposit of rare earth minerals in the northern sector.',
+      choices: [
+          {
+              text: 'State-run mining operation',
+              effectDescription: 'Treasury +20B over time, Ecology -5',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      treasury: state.stats.treasury + 10, // Instant boost
+                      carbonEmissions: state.stats.carbonEmissions + 5
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "New state mines opened. Profits high, pollution increases.", type: 'economy' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Preserve the land',
+              effectDescription: 'Approval +5, Ecology +5, No profit',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      approval: Math.min(100, state.stats.approval + 5),
+                      carbonEmissions: Math.max(0, state.stats.carbonEmissions - 5)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Land preserved as a nature reserve.", type: 'general' }, ...state.logs]
+              })
+          }
+      ]
   }
 ];
 
@@ -279,6 +443,53 @@ export interface Law {
   stabilityEffect: number; // Immediate change
 }
 
+export const INITIAL_PROJECTS: Project[] = [
+    {
+        id: 'space-elevator',
+        title: 'Orbital Tether',
+        description: 'A massive infrastructure project to connect the surface to orbit, revolutionizing trade and defense.',
+        cost: 150,
+        duration: 20,
+        progress: 0,
+        status: 'locked',
+        effectDescription: 'Economy +50%, Defense +20, Phase 5 Access',
+        category: 'infrastructure'
+    },
+    {
+        id: 'quantum-grid',
+        title: 'Quantum Energy Grid',
+        description: 'Zero-loss energy transmission network across the entire continent.',
+        cost: 80,
+        duration: 10,
+        progress: 0,
+        status: 'available',
+        effectDescription: 'Energy Efficiency +30%, Carbon -10',
+        category: 'science'
+    },
+    {
+        id: 'cultural-monument',
+        title: 'Monument to the Revolution',
+        description: 'A colossal statue dedicated to the workers who built this nation.',
+        cost: 25,
+        duration: 5,
+        progress: 0,
+        status: 'available',
+        effectDescription: 'Approval +15, Stability +10',
+        category: 'culture'
+    },
+    {
+        id: 'cyber-defense',
+        title: 'Project Aegis',
+        description: 'An AI-driven cyber defense network to protect against Iron Syndicate hacks.',
+        cost: 40,
+        duration: 3,
+        progress: 0,
+        status: 'available',
+        effectDescription: 'Threat Level reduced, Tech Defense +20',
+        category: 'military'
+    }
+];
+
 export const INITIAL_GAME_STATE: GameState = {
   year: 1,
   phase: 1,
@@ -301,6 +512,7 @@ export const INITIAL_GAME_STATE: GameState = {
     threatLevel: 'low',
     treasury: 50, // Starting money
   },
+  projects: INITIAL_PROJECTS,
   laws: [
     // Article 1
     { id: 'rights-charter', title: 'The Rights Charter', description: 'Fundamental rights including speech, assembly, and healthcare.', article: 'Article 1', status: 'enacted', phaseRequired: 1, cost: 0, upkeep: 1, approvalEffect: 10, stabilityEffect: 5 },

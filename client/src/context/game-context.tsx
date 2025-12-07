@@ -8,6 +8,7 @@ interface GameContextType {
   resolveEvent: (choiceIndex: number) => void;
   addLog: (message: string, type: 'military' | 'economy' | 'diplomacy' | 'research' | 'general') => void;
   isAdvancing: boolean;
+  startProject: (projectId: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -29,6 +30,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
         ...prev.logs
       ].slice(0, 50) // Keep last 50 logs
     }));
+  };
+
+  const startProject = (projectId: string) => {
+    setGameState(prev => {
+        const project = prev.projects.find(p => p.id === projectId);
+        if (!project || project.status !== 'available' || prev.stats.treasury < project.cost) return prev;
+
+        return {
+            ...prev,
+            stats: {
+                ...prev.stats,
+                treasury: prev.stats.treasury - project.cost
+            },
+            projects: prev.projects.map(p => 
+                p.id === projectId ? { ...p, status: 'active' as const } : p
+            ),
+            logs: [{ 
+                id: Math.random().toString(), 
+                year: prev.year, 
+                message: `Construction begun on ${project.title}.`, 
+                type: 'economy' 
+            }, ...prev.logs]
+        };
+    });
   };
 
   const resolveEvent = (choiceIndex: number) => {
@@ -64,7 +89,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
         let newPhase = prev.phase;
         const newLogs = [...prev.logs];
         
+        // Advance Projects
+        const updatedProjects = prev.projects.map(p => {
+            if (p.status === 'active') {
+                const newProgress = p.progress + 1;
+                if (newProgress >= p.duration) {
+                    newLogs.unshift({ 
+                        id: Math.random().toString(), 
+                        year: newYear, 
+                        message: `PROJECT COMPLETED: ${p.title} is now operational!`, 
+                        type: 'research' 
+                    });
+                    return { ...p, progress: newProgress, status: 'completed' as const };
+                }
+                return { ...p, progress: newProgress };
+            }
+            return p;
+        });
+        
         // Phase progression logic
+
         if (newYear > 5 && prev.phase < 2) {
             newPhase = 2;
             newLogs.unshift({ id: Math.random().toString(), year: newYear, message: "Entered Phase 2: Expansion Era", type: 'general' });
@@ -173,6 +217,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
           year: newYear,
           phase: newPhase,
           stats,
+          projects: updatedProjects,
           logs: newLogs.slice(0, 50)
         };
       });
@@ -181,7 +226,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <GameContext.Provider value={{ gameState, setGameState, advanceTurn, resolveEvent, addLog, isAdvancing }}>
+    <GameContext.Provider value={{ gameState, setGameState, advanceTurn, resolveEvent, addLog, isAdvancing, startProject }}>
       {children}
     </GameContext.Provider>
   );
