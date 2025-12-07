@@ -8,7 +8,7 @@ import { INITIAL_GAME_STATE, Nation, alienIcon } from "@/lib/game-data";
 import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import worldMap from '@assets/generated_images/strategic_world_map_with_distinct_territories.png';
+import worldMap from '@assets/Screenshot_2025-12-06_6.59.28_PM_1765073079815.png';
 import spyIcon from '@assets/generated_images/spy_or_secret_agent_icon.png';
 import tradeIcon from '@assets/generated_images/trade_or_cargo_icon.png';
 

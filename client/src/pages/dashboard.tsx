@@ -9,7 +9,7 @@ import { INITIAL_GAME_STATE, PHASE_DESCRIPTIONS, GameState } from "@/lib/game-da
 import { ArrowRight, Users, Factory, Leaf, TrendingUp, AlertTriangle, Map as MapIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import worldMap from '@assets/generated_images/strategic_world_map_with_distinct_territories.png';
+import worldMap from '@assets/Screenshot_2025-12-06_6.59.28_PM_1765073079815.png';
 
 export default function Dashboard() {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
