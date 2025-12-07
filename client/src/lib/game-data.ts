@@ -1,5 +1,8 @@
 import ironSyndicateFlag from '@assets/generated_images/flag_of_an_authoritarian_industrial_nation.png';
 import sacredDominionFlag from '@assets/generated_images/flag_of_a_theocratic_nation.png';
+import pirateFlag from '@assets/generated_images/flag_of_a_pirate_confederation.png';
+import technocracyFlag from '@assets/generated_images/flag_of_a_utopian_technocracy.png';
+import nomadFlag from '@assets/generated_images/flag_of_a_nomadic_tribe.png';
 import alienIcon from '@assets/generated_images/alien_entity_or_ship.png';
 
 export type Phase = 1 | 2 | 3 | 4 | 5;
@@ -107,7 +110,7 @@ export const INITIAL_GAME_STATE: GameState = {
       ideology: 'Authoritarian Capitalism',
       relationship: 'cold_war',
       militaryStrength: 85,
-      territory: 35,
+      territory: 25,
     },
     {
       id: 'sacred-dominion',
@@ -117,7 +120,37 @@ export const INITIAL_GAME_STATE: GameState = {
       ideology: 'Theocratic Monarchy',
       relationship: 'peace',
       militaryStrength: 60,
-      territory: 25,
+      territory: 20,
+    },
+    {
+      id: 'crimson-corsairs',
+      name: 'Crimson Corsair Confederation',
+      description: 'A loose alliance of pirates and smugglers operating from artificial islands. They disrupt trade but can be bribed to attack your enemies.',
+      flag: pirateFlag,
+      ideology: 'Anarcho-Piracy',
+      relationship: 'active_war',
+      militaryStrength: 45,
+      territory: 10,
+    },
+    {
+      id: 'azure-technocracy',
+      name: 'The Azure Technocracy',
+      description: 'A utopian city-state ruled by AI and scientists. They are isolationist but possess advanced energy technology you may need.',
+      flag: technocracyFlag,
+      ideology: 'Scientific Technocracy',
+      relationship: 'peace',
+      militaryStrength: 90,
+      territory: 5,
+    },
+    {
+      id: 'wandering-clans',
+      name: 'The Wandering Clans',
+      description: 'Nomadic tribes who reject modern industrialization. They control vast wilderness areas rich in geothermal potential.',
+      flag: nomadFlag,
+      ideology: 'Eco-Primitivism',
+      relationship: 'ally',
+      militaryStrength: 30,
+      territory: 20,
     }
   ],
   alienThreat: {
