@@ -5,10 +5,46 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Zap, Radiation, ThermometerSun, Wind, AlertTriangle } from "lucide-react";
 import { useGame } from "@/context/game-context";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Energy() {
-  const { gameState } = useGame();
+  const { gameState, setGameState } = useGame();
+  const { toast } = useToast();
   const mix = gameState.stats.energyMix;
+
+  const handleAuthorizeReactor = () => {
+    if (mix.nuclear >= 60) {
+      toast({
+        title: "Maximum Capacity Reached",
+        description: "Nuclear grid capacity is already at maximum safe levels.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setGameState(prev => {
+      const newNuclear = Math.min(60, prev.stats.energyMix.nuclear + 5);
+      const diff = newNuclear - prev.stats.energyMix.nuclear;
+      const newFossil = Math.max(0, prev.stats.energyMix.fossil - diff);
+      
+      return {
+        ...prev,
+        stats: {
+          ...prev.stats,
+          energyMix: {
+            ...prev.stats.energyMix,
+            nuclear: newNuclear,
+            fossil: newFossil
+          }
+        }
+      };
+    });
+
+    toast({
+      title: "Construction Authorized",
+      description: "New nuclear reactor construction has begun. Fossil fuel dependence will decrease.",
+    });
+  };
 
   return (
     <Layout>
@@ -66,7 +102,12 @@ export default function Energy() {
                         <span className="text-yellow-400">{mix.nuclear < 60 ? "In Progress" : "Completed"}</span>
                     </div>
                 </div>
-                <Button className="w-full mt-4 bg-yellow-600 hover:bg-yellow-500 text-black border-none">Authorize New Reactor</Button>
+                <Button 
+                  onClick={handleAuthorizeReactor}
+                  className="w-full mt-4 bg-yellow-600 hover:bg-yellow-500 text-black border-none"
+                >
+                  Authorize New Reactor
+                </Button>
             </CardContent>
         </Card>
 

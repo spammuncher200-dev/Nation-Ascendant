@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Nation, alienIcon, Sector } from "@/lib/game-data";
 import { useGame } from "@/context/game-context";
+import { useToast } from "@/hooks/use-toast";
 import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -15,9 +16,63 @@ import tradeIcon from '@assets/generated_images/trade_or_cargo_icon.png';
 
 export default function Military() {
   const { gameState, setGameState } = useGame();
+  const { toast } = useToast();
   const [selectedNation, setSelectedNation] = useState<Nation | null>(null);
   const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
   const [mapError, setMapError] = useState(false);
+
+  const handleMobilize = () => {
+    setGameState(prev => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 10)
+      }
+    }));
+    toast({
+      title: "Forces Mobilized",
+      description: "Military readiness increased. Troops are on high alert.",
+    });
+  };
+
+  const handleFortify = () => {
+    setGameState(prev => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 5)
+      }
+    }));
+    toast({
+      title: "Defenses Fortified",
+      description: "Defensive positions strengthened across all sectors.",
+    });
+  };
+
+  const handleFundXenoBiology = () => {
+    if (gameState.alienThreat.researchProgress >= 100) {
+        toast({ title: "Research Complete", description: "We have learned all we can for now.", variant: "default" });
+        return;
+    }
+    setGameState(prev => ({
+        ...prev,
+        alienThreat: {
+            ...prev.alienThreat,
+            researchProgress: Math.min(100, prev.alienThreat.researchProgress + 10)
+        }
+    }));
+    toast({
+        title: "Research Funded",
+        description: "Scientists are analyzing the signal patterns.",
+    });
+  };
+
+  const handleInterceptComms = () => {
+      toast({
+          title: "Communications Intercepted",
+          description: "Encrypted chatter from The Iron Syndicate suggests troop movements in the north.",
+      });
+  }
 
   const handleAction = (action: string, targetId: string) => {
     // Simulation Logic for Map Conquest
@@ -39,14 +94,24 @@ export default function Military() {
                 }
             };
         });
-        alert(`Invasion of ${selectedSector.name} successful! Territory claimed for the Republic.`);
+        toast({
+            title: "Sector Conquered",
+            description: `Invasion of ${selectedSector.name} successful! Territory claimed for the Republic.`,
+        });
         setSelectedSector(null);
         return;
     }
 
     // Standard Nation actions
-    console.log(`Action: ${action} against ${targetId}`);
-    alert(`${action.replace('_', ' ')} initiated against target! Deployment in progress.`);
+    if (action === 'espionage') {
+        handleInterceptComms();
+    } else {
+        console.log(`Action: ${action} against ${targetId}`);
+        toast({
+            title: "Diplomatic Action",
+            description: `${action.replace('_', ' ')} initiated against target! Deployment in progress.`,
+        });
+    }
   };
 
   const getSectorColor = (ownerId: string) => {
@@ -204,7 +269,7 @@ export default function Military() {
                             <div className="flex items-center gap-2 text-xs">
                                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
                                 <span className="text-white font-mono truncate">D.W.R. (You)</span>
-                                <span className="text-[10px] text-gray-400 ml-auto">{gameState.stats.territoryControl}%</span>
+                                <span className="text-white ml-auto">{gameState.stats.territoryControl}%</span>
                             </div>
                         </div>
 
@@ -270,11 +335,11 @@ export default function Military() {
                     </div>
 
                     <div className="pt-4 border-t border-border grid grid-cols-2 gap-2">
-                         <Button className="w-full" variant="default" size="sm">
+                         <Button onClick={handleMobilize} className="w-full" variant="default" size="sm">
                             <Crosshair className="w-4 h-4 mr-2" />
                             Mobilize
                          </Button>
-                         <Button className="w-full" variant="outline" size="sm">
+                         <Button onClick={handleFortify} className="w-full" variant="outline" size="sm">
                             <Shield className="w-4 h-4 mr-2" />
                             Fortify
                          </Button>
@@ -298,7 +363,7 @@ export default function Military() {
                             <div className="text-xl font-bold text-white">3 / 5</div>
                         </div>
                     </div>
-                    <Button className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-600" size="sm" onClick={() => handleAction('espionage', 'global')}>
+                    <Button onClick={handleInterceptComms} className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-600" size="sm">
                          <Radio className="w-4 h-4 mr-2" />
                          Intercept Comms
                     </Button>
@@ -349,7 +414,7 @@ export default function Military() {
                         </div>
                         <Progress value={gameState.alienThreat.researchProgress} className="h-1 bg-purple-950" indicatorClassName="bg-purple-500" />
                     </div>
-                    <Button className="w-full bg-purple-900/50 hover:bg-purple-800/50 text-purple-300 border border-purple-500/30">
+                    <Button onClick={handleFundXenoBiology} className="w-full bg-purple-900/50 hover:bg-purple-800/50 text-purple-300 border border-purple-500/30">
                         Fund Xeno-Biology
                     </Button>
                 </CardContent>
