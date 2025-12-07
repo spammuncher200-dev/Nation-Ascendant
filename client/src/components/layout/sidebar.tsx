@@ -1,9 +1,11 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Scale, Landmark, Zap, ScrollText, Map as MapIcon, ShieldAlert } from "lucide-react";
+import { useGame } from "@/context/game-context";
 
 export function Sidebar() {
   const [location] = useLocation();
+  const { gameState } = useGame();
 
   const navItems = [
     { href: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -15,7 +17,7 @@ export function Sidebar() {
   ];
 
   return (
-    <div className="w-64 h-screen bg-sidebar border-r border-sidebar-border flex flex-col fixed left-0 top-0">
+    <div className="w-64 h-screen bg-sidebar border-r border-sidebar-border flex flex-col fixed left-0 top-0 z-50">
       <div className="p-6 border-b border-sidebar-border">
         <h1 className="text-2xl font-display text-primary tracking-wider">D.W.R.</h1>
         <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Control Center</p>
@@ -49,7 +51,9 @@ export function Sidebar() {
           </div>
           <div>
             <p className="text-sm font-bold text-sidebar-foreground">Prime Minister</p>
-            <p className="text-xs text-muted-foreground">Term: 1 (Year 1)</p>
+            <p className="text-xs text-muted-foreground">
+               Year {gameState.year} • Phase {gameState.phase}
+            </p>
           </div>
         </div>
       </div>

@@ -20,9 +20,17 @@ export interface Nation {
   territory: number; // 0-100 percentage of continent
 }
 
+export interface GameLog {
+  id: string;
+  year: number;
+  message: string;
+  type: 'military' | 'economy' | 'diplomacy' | 'research' | 'general';
+}
+
 export interface GameState {
   year: number;
   phase: Phase;
+  logs: GameLog[];
   stats: {
     approval: number;
     workerOwnership: number; // percentage
@@ -89,6 +97,7 @@ export interface Law {
 export const INITIAL_GAME_STATE: GameState = {
   year: 1,
   phase: 1,
+  logs: [],
   mapSectors: INITIAL_SECTORS,
   stats: {
     approval: 65,
