@@ -5,9 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { INITIAL_GAME_STATE, Nation, alienIcon } from "@/lib/game-data";
-import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake } from "lucide-react";
+import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import worldMap from '@assets/generated_images/strategic_world_map_with_distinct_territories.png';
+import spyIcon from '@assets/generated_images/spy_or_secret_agent_icon.png';
+import tradeIcon from '@assets/generated_images/trade_or_cargo_icon.png';
 
 export default function Military() {
   const [gameState, setGameState] = useState(INITIAL_GAME_STATE);
@@ -43,6 +46,20 @@ export default function Military() {
         </div>
       </div>
 
+      {/* News Ticker */}
+      <div className="w-full bg-black/40 border-y border-white/10 mb-8 overflow-hidden flex items-center h-10">
+          <div className="bg-primary h-full px-4 flex items-center font-bold text-xs text-white uppercase tracking-wider z-10">
+              Global News Network
+          </div>
+          <div className="whitespace-nowrap animate-marquee text-xs font-mono text-primary-foreground/80 flex items-center gap-8 px-4">
+              <span>:: IRON SYNDICATE MOBILIZES TROOPS NEAR SECTOR B4 ::</span>
+              <span>:: AZURE TECHNOCRACY ANNOUNCES BREAKTHROUGH IN FUSION ENERGY ::</span>
+              <span>:: PIRATE RAIDS INCREASE IN SOUTHERN SHIPPING LANES ::</span>
+              <span>:: DWR APPROVAL RATING STABILIZES AT {gameState.stats.approval.toFixed(1)}% ::</span>
+              <span>:: UNIDENTIFIED SIGNAL DETECTED - ORIGIN UNKNOWN ::</span>
+          </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* Map Section */}
@@ -59,9 +76,9 @@ export default function Military() {
                     <div className="relative aspect-video bg-blue-950/50 overflow-hidden">
                         {!mapError ? (
                             <img 
-                                src="/attached_assets/Screenshot_2025-12-06_6.59.28_PM_1765072234514.png" 
+                                src={worldMap}
                                 alt="Strategic Map" 
-                                className="w-full h-full object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all duration-500"
+                                className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-all duration-500"
                                 onError={() => setMapError(true)}
                             />
                         ) : (
@@ -74,10 +91,10 @@ export default function Military() {
                         
                         {/* Interactive Map Overlays - Simulating territory zones */}
                         <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                            <div className="border border-white/5 bg-primary/10 flex items-center justify-center"><span className="text-xs font-mono text-white/50">SECTOR A1</span></div>
-                            <div className="border border-white/5 bg-red-500/10 flex items-center justify-center"><span className="text-xs font-mono text-white/50">SECTOR A2</span></div>
-                            <div className="border border-white/5 bg-transparent flex items-center justify-center"><span className="text-xs font-mono text-white/50">SECTOR A3</span></div>
-                            <div className="border border-white/5 bg-purple-500/10 flex items-center justify-center"><span className="text-xs font-mono text-white/50">SECTOR A4</span></div>
+                            <div className="border border-white/5 bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A1</span></div>
+                            <div className="border border-white/5 bg-red-500/10 flex items-center justify-center hover:bg-red-500/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A2</span></div>
+                            <div className="border border-white/5 bg-transparent flex items-center justify-center hover:bg-white/5 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A3</span></div>
+                            <div className="border border-white/5 bg-purple-500/10 flex items-center justify-center hover:bg-purple-500/20 transition-colors"><span className="text-xs font-mono text-white/50 bg-black/50 px-1">SECTOR A4</span></div>
                             {/* More grid cells... */}
                         </div>
 
@@ -176,6 +193,52 @@ export default function Military() {
                     </div>
                 </CardContent>
             </Card>
+
+             {/* Covert Ops Panel */}
+             <Card className="bg-zinc-950 border-zinc-800">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-green-500">
+                        <Eye className="w-5 h-5" />
+                        Covert Operations
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center gap-4 bg-black/40 p-3 rounded border border-zinc-800">
+                        <img src={spyIcon} alt="Spy" className="w-12 h-12 rounded bg-black border border-green-500/30" />
+                        <div className="flex-1">
+                            <div className="text-xs font-mono text-green-500 uppercase mb-1">Active Agents</div>
+                            <div className="text-xl font-bold text-white">3 / 5</div>
+                        </div>
+                    </div>
+                    <Button className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-600" size="sm" onClick={() => handleAction('espionage', 'global')}>
+                         <Radio className="w-4 h-4 mr-2" />
+                         Intercept Comms
+                    </Button>
+                </CardContent>
+             </Card>
+
+             {/* Trade Panel */}
+             <Card className="bg-blue-950/10 border-blue-500/20">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-blue-400">
+                        <Truck className="w-5 h-5" />
+                        Resource Exchange
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="flex items-center gap-4 bg-black/40 p-3 rounded border border-blue-500/20">
+                        <img src={tradeIcon} alt="Trade" className="w-12 h-12 rounded bg-black border border-blue-500/30" />
+                        <div className="flex-1">
+                            <div className="text-xs font-mono text-blue-400 uppercase mb-1">Trade Balance</div>
+                            <div className="text-xl font-bold text-white">+$2.4B</div>
+                        </div>
+                    </div>
+                    <Button className="w-full bg-blue-900/30 hover:bg-blue-800/30 text-blue-300 border border-blue-500/30" size="sm">
+                         <Handshake className="w-4 h-4 mr-2" />
+                         Manage Agreements
+                    </Button>
+                </CardContent>
+             </Card>
 
             <Card className="bg-purple-950/10 border-purple-500/20">
                 <CardHeader>

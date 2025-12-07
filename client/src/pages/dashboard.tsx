@@ -9,6 +9,7 @@ import { INITIAL_GAME_STATE, PHASE_DESCRIPTIONS, GameState } from "@/lib/game-da
 import { ArrowRight, Users, Factory, Leaf, TrendingUp, AlertTriangle, Map as MapIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import worldMap from '@assets/generated_images/strategic_world_map_with_distinct_territories.png';
 
 export default function Dashboard() {
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
@@ -135,7 +136,7 @@ export default function Dashboard() {
                 <CardContent>
                     <div className="relative aspect-video rounded-lg overflow-hidden border-2 border-border shadow-inner bg-blue-100/20 group">
                         <img 
-                            src="/attached_assets/Screenshot_2025-12-06_6.59.28_PM_1765072234514.png" 
+                            src={worldMap}
                             alt="Map of DWR" 
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
