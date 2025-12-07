@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { GameState, INITIAL_GAME_STATE } from '@/lib/game-data';
+import { GameState, INITIAL_GAME_STATE, GAME_EVENTS } from '@/lib/game-data';
 
 interface GameContextType {
   gameState: GameState;
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
   advanceTurn: () => void;
+  resolveEvent: (choiceIndex: number) => void;
   addLog: (message: string, type: 'military' | 'economy' | 'diplomacy' | 'research' | 'general') => void;
   isAdvancing: boolean;
 }
@@ -30,10 +31,34 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const resolveEvent = (choiceIndex: number) => {
+      if (!gameState.currentEvent) return;
+      
+      const choice = gameState.currentEvent.choices[choiceIndex];
+      const newState = choice.effect(gameState);
+      
+      setGameState(prev => ({
+          ...prev,
+          ...newState,
+          currentEvent: undefined
+      }));
+  };
+
   const advanceTurn = () => {
+    if (gameState.currentEvent) return;
+
     setIsAdvancing(true);
     setTimeout(() => {
       setGameState(prev => {
+        // 30% chance of random event
+        if (Math.random() < 0.3) {
+            const randomEvent = GAME_EVENTS[Math.floor(Math.random() * GAME_EVENTS.length)];
+            return {
+                ...prev,
+                currentEvent: randomEvent
+            };
+        }
+
         // Simulation Logic
         const newYear = prev.year + 1;
         let newPhase = prev.phase;
@@ -156,7 +181,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <GameContext.Provider value={{ gameState, setGameState, advanceTurn, addLog, isAdvancing }}>
+    <GameContext.Provider value={{ gameState, setGameState, advanceTurn, resolveEvent, addLog, isAdvancing }}>
       {children}
     </GameContext.Provider>
   );

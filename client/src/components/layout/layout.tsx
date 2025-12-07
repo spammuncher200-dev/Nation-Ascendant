@@ -2,12 +2,13 @@ import { Sidebar } from "./sidebar";
 import { useGame } from "@/context/game-context";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NewsTicker } from "@/components/game/news-ticker";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { gameState } = useGame();
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-foreground font-sans selection:bg-primary/30 selection:text-primary">
+    <div className="min-h-screen bg-zinc-950 text-foreground font-sans selection:bg-primary/30 selection:text-primary pb-8">
       <Sidebar />
       <main className="pl-72 min-h-screen transition-all duration-300 relative">
         {/* Background Grid */}
@@ -21,6 +22,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto p-8 max-w-[1600px] animate-in fade-in slide-in-from-bottom-4 duration-500 relative z-10">
           {children}
         </div>
+
+        <NewsTicker />
 
         {/* Global Game Over Overlay */}
         {gameState.gameOver && (

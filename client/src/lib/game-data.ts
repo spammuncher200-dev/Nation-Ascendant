@@ -55,10 +55,188 @@ export interface GameState {
     sightings: number;
     researchProgress: number;
   };
+  currentEvent?: GameEvent;
   mapSectors: Sector[];
   gameOver?: boolean;
   gameOverReason?: string;
 }
+
+export interface GameEvent {
+  id: string;
+  title: string;
+  description: string;
+  image?: string; // Optional image key
+  choices: {
+    text: string;
+    effectDescription: string;
+    effect: (state: GameState) => Partial<GameState>;
+  }[];
+}
+
+export const GAME_EVENTS: GameEvent[] = [
+  {
+    id: 'diplomatic_insult',
+    title: 'Diplomatic Incident',
+    description: 'An ambassador from the Iron Syndicate was overheard mocking our worker cooperatives as "organized poverty." The press has caught wind of it.',
+    choices: [
+      {
+        text: 'Demand a public apology',
+        effectDescription: 'Approval +5, Relations with Iron Syndicate -10',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            approval: Math.min(100, state.stats.approval + 5)
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "We stood tall against the Syndicate's insults.", type: 'diplomacy' }, ...state.logs]
+        })
+      },
+      {
+        text: 'Ignore the provocation',
+        effectDescription: 'Approval -5, Relations unchanged',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            approval: Math.max(0, state.stats.approval - 5)
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Government ignores foreign insults, appearing weak.", type: 'diplomacy' }, ...state.logs]
+        })
+      }
+    ]
+  },
+  {
+    id: 'scientific_breakthrough',
+    title: 'Unexpected Breakthrough',
+    description: 'Scientists at the National Institute report a sudden advancement in geothermal drilling efficiency.',
+    choices: [
+      {
+        text: 'Invest in immediate deployment',
+        effectDescription: 'Treasury -5B, Geothermal +5%',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            treasury: state.stats.treasury - 5,
+            energyMix: {
+              ...state.stats.energyMix,
+              geothermal: Math.min(100, state.stats.energyMix.geothermal + 5),
+              fossil: Math.max(0, state.stats.energyMix.fossil - 5)
+            }
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Rapid deployment of new geothermal tech.", type: 'research' }, ...state.logs]
+        })
+      },
+      {
+        text: 'Sell the patent to allies',
+        effectDescription: 'Treasury +10B, Approval -2',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            treasury: state.stats.treasury + 10,
+            approval: Math.max(0, state.stats.approval - 2)
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Tech sold to allies for a quick profit.", type: 'economy' }, ...state.logs]
+        })
+      }
+    ]
+  },
+  {
+    id: 'labor_strike',
+    title: 'Wildcat Strikes',
+    description: 'Workers in the transport sector are striking, demanding faster implementation of profit-sharing laws.',
+    choices: [
+      {
+        text: 'Meet their demands',
+        effectDescription: 'Worker Ownership +5%, Treasury -2B',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            workerOwnership: Math.min(100, state.stats.workerOwnership + 5),
+            treasury: state.stats.treasury - 2
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Government concedes to striker demands.", type: 'economy' }, ...state.logs]
+        })
+      },
+      {
+        text: 'Crack down on unauthorized strikes',
+        effectDescription: 'Approval -10, Stability +5',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            approval: Math.max(0, state.stats.approval - 10)
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Police break up unauthorized strikes.", type: 'general' }, ...state.logs]
+        })
+      }
+    ]
+  },
+  {
+    id: 'bountiful_harvest',
+    title: 'Record Harvest',
+    description: 'Perfect weather conditions have led to an unprecedented agricultural surplus this year.',
+    choices: [
+      {
+        text: 'Export the surplus',
+        effectDescription: 'Treasury +5B',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            treasury: state.stats.treasury + 5
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Agricultural surplus exported for profit.", type: 'economy' }, ...state.logs]
+        })
+      },
+      {
+        text: 'Distribute freely to the people',
+        effectDescription: 'Approval +8',
+        effect: (state) => ({
+          stats: {
+            ...state.stats,
+            approval: Math.min(100, state.stats.approval + 8)
+          },
+          logs: [{ id: Math.random().toString(), year: state.year, message: "Surplus food distributed to citizens.", type: 'general' }, ...state.logs]
+        })
+      }
+    ]
+  },
+  {
+      id: 'pirate_raid',
+      title: 'Corsair Raid!',
+      description: 'The Crimson Corsairs have raided a coastal settlement! They demand a ransom for the hostages.',
+      choices: [
+          {
+              text: 'Pay the ransom',
+              effectDescription: 'Treasury -3B, Approval -5',
+              effect: (state) => ({
+                  stats: {
+                      ...state.stats,
+                      treasury: state.stats.treasury - 3,
+                      approval: Math.max(0, state.stats.approval - 5)
+                  },
+                  logs: [{ id: Math.random().toString(), year: state.year, message: "Ransom paid to pirates. Humiliating.", type: 'military' }, ...state.logs]
+              })
+          },
+          {
+              text: 'Send in the Navy',
+              effectDescription: 'Military Readiness -5, 50% chance of success',
+              effect: (state) => {
+                  const success = Math.random() > 0.5;
+                  return {
+                      stats: {
+                          ...state.stats,
+                          militaryReadiness: Math.max(0, state.stats.militaryReadiness - 5),
+                          approval: success ? Math.min(100, state.stats.approval + 10) : Math.max(0, state.stats.approval - 10)
+                      },
+                      logs: [{ 
+                          id: Math.random().toString(), 
+                          year: state.year, 
+                          message: success ? "Navy rescues hostages! Pirates repelled." : "Rescue mission failed. Hostages lost.", 
+                          type: 'military' 
+                      }, ...state.logs]
+                  };
+              }
+          }
+      ]
+  }
+];
 
 export interface Sector {
   id: string;

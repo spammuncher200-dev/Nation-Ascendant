@@ -10,6 +10,7 @@ import { ArrowRight, Users, Factory, Leaf, TrendingUp, AlertTriangle, Map as Map
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import worldMap from '@assets/Screenshot_2025-12-06_6.59.28_PM_1765073079815.png';
+import { EventModal } from "@/components/game/event-modal";
 
 export default function Dashboard() {
   const { gameState, isAdvancing, advanceTurn } = useGame();
@@ -32,6 +33,7 @@ export default function Dashboard() {
 
   return (
     <Layout>
+      <EventModal />
       <div className="flex justify-between items-end mb-8 border-b border-white/10 pb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-primary mb-1">
