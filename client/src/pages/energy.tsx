@@ -4,8 +4,12 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Zap, Radiation, ThermometerSun, Wind, AlertTriangle } from "lucide-react";
+import { useGame } from "@/context/game-context";
 
 export default function Energy() {
+  const { gameState } = useGame();
+  const mix = gameState.stats.energyMix;
+
   return (
     <Layout>
       <div className="mb-8">
@@ -25,12 +29,12 @@ export default function Energy() {
                 <CardDescription className="text-gray-400">Phase Out Status</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="text-4xl font-bold mb-4">70% <span className="text-sm font-normal text-gray-400">of grid</span></div>
-                <Progress value={70} className="h-2 mb-4 bg-gray-700" indicatorClassName="bg-gray-500" />
+                <div className="text-4xl font-bold mb-4">{mix.fossil.toFixed(0)}% <span className="text-sm font-normal text-gray-400">of grid</span></div>
+                <Progress value={mix.fossil} className="h-2 mb-4 bg-gray-700" indicatorClassName="bg-gray-500" />
                 <div className="space-y-2 text-sm text-gray-300">
                     <div className="flex justify-between">
                         <span>Coal Plants</span>
-                        <span className="text-red-400">Decommissioning</span>
+                        <span className="text-red-400">{mix.fossil > 50 ? "Active" : "Decommissioning"}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Natural Gas</span>
@@ -50,8 +54,8 @@ export default function Energy() {
                 <CardDescription className="text-yellow-200/70">Primary Bridge Power</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="text-4xl font-bold mb-4">10% <span className="text-sm font-normal text-yellow-200/70">of grid</span></div>
-                <Progress value={10} className="h-2 mb-4 bg-yellow-900/50" indicatorClassName="bg-yellow-500" />
+                <div className="text-4xl font-bold mb-4">{mix.nuclear.toFixed(0)}% <span className="text-sm font-normal text-yellow-200/70">of grid</span></div>
+                <Progress value={mix.nuclear} className="h-2 mb-4 bg-yellow-900/50" indicatorClassName="bg-yellow-500" />
                 <div className="space-y-2 text-sm text-yellow-100/80">
                     <div className="flex justify-between">
                         <span>Reactor Safety</span>
@@ -59,7 +63,7 @@ export default function Energy() {
                     </div>
                     <div className="flex justify-between">
                         <span>New Construction</span>
-                        <span className="text-yellow-400">In Progress</span>
+                        <span className="text-yellow-400">{mix.nuclear < 60 ? "In Progress" : "Completed"}</span>
                     </div>
                 </div>
                 <Button className="w-full mt-4 bg-yellow-600 hover:bg-yellow-500 text-black border-none">Authorize New Reactor</Button>
@@ -75,8 +79,8 @@ export default function Energy() {
                 <CardDescription className="text-orange-200/70">Target: 80% by Year 50</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="text-4xl font-bold mb-4">0% <span className="text-sm font-normal text-orange-200/70">of grid</span></div>
-                <Progress value={2} className="h-2 mb-4 bg-orange-900/50" indicatorClassName="bg-orange-500" />
+                <div className="text-4xl font-bold mb-4">{mix.geothermal.toFixed(0)}% <span className="text-sm font-normal text-orange-200/70">of grid</span></div>
+                <Progress value={mix.geothermal} className="h-2 mb-4 bg-orange-900/50" indicatorClassName="bg-orange-500" />
                  <div className="p-3 bg-black/20 rounded border border-orange-500/30 mb-4">
                     <div className="flex items-start gap-2 text-xs text-orange-200">
                         <AlertTriangle className="h-3 w-3 mt-0.5 text-orange-500" />

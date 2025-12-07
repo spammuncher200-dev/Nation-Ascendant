@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { INITIAL_GAME_STATE, Nation, alienIcon, Sector } from "@/lib/game-data";
+import { Nation, alienIcon, Sector } from "@/lib/game-data";
+import { useGame } from "@/context/game-context";
 import { Sword, Shield, Flag, Globe, Skull, Radar, AlertTriangle, Crosshair, Users, Handshake, Radio, Truck, Eye, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -13,7 +14,7 @@ import spyIcon from '@assets/generated_images/spy_or_secret_agent_icon.png';
 import tradeIcon from '@assets/generated_images/trade_or_cargo_icon.png';
 
 export default function Military() {
-  const [gameState, setGameState] = useState(INITIAL_GAME_STATE);
+  const { gameState, setGameState } = useGame();
   const [selectedNation, setSelectedNation] = useState<Nation | null>(null);
   const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
   const [mapError, setMapError] = useState(false);

@@ -3,19 +3,23 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { INITIAL_GAME_STATE, Law } from "@/lib/game-data";
+import { Law } from "@/lib/game-data";
+import { useGame } from "@/context/game-context";
 import { CheckCircle2, Lock, Clock, Gavel } from "lucide-react";
-import { useState } from "react";
 
 export default function Legislation() {
-  const [laws, setLaws] = useState(INITIAL_GAME_STATE.laws);
+  const { gameState, setGameState } = useGame();
+  const laws = gameState.laws;
 
   const toggleLawStatus = (id: string) => {
-      setLaws(laws.map(law => {
-          if (law.id === id && law.status === 'pending') {
-              return { ...law, status: 'enacted' };
-          }
-          return law;
+      setGameState(prev => ({
+          ...prev,
+          laws: prev.laws.map(law => {
+              if (law.id === id && law.status === 'pending') {
+                  return { ...law, status: 'enacted' };
+              }
+              return law;
+          })
       }));
   };
 
