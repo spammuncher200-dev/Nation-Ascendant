@@ -8,11 +8,13 @@ import Dashboard from "@/pages/dashboard";
 import Legislation from "@/pages/legislation";
 import Economy from "@/pages/economy";
 import Energy from "@/pages/energy";
+import Military from "@/pages/military";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/military" component={Military} />
       <Route path="/legislation" component={Legislation} />
       <Route path="/economy" component={Economy} />
       <Route path="/energy" component={Energy} />

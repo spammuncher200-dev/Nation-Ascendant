@@ -1,12 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Scale, Landmark, Zap, ScrollText, Map as MapIcon } from "lucide-react";
+import { LayoutDashboard, Scale, Landmark, Zap, ScrollText, Map as MapIcon, ShieldAlert } from "lucide-react";
 
 export function Sidebar() {
   const [location] = useLocation();
 
   const navItems = [
     { href: "/", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/military", icon: ShieldAlert, label: "War Room" },
     { href: "/legislation", icon: Scale, label: "Legislation" },
     { href: "/economy", icon: Landmark, label: "Economy" },
     { href: "/energy", icon: Zap, label: "Energy Grid" },

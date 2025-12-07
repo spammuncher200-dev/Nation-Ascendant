@@ -1,5 +1,21 @@
+import ironSyndicateFlag from '@assets/generated_images/flag_of_an_authoritarian_industrial_nation.png';
+import sacredDominionFlag from '@assets/generated_images/flag_of_a_theocratic_nation.png';
+import alienIcon from '@assets/generated_images/alien_entity_or_ship.png';
 
 export type Phase = 1 | 2 | 3 | 4 | 5;
+export type RelationStatus = 'peace' | 'cold_war' | 'active_war' | 'ally';
+export type ThreatLevel = 'low' | 'elevated' | 'critical' | 'invasion_imminent';
+
+export interface Nation {
+  id: string;
+  name: string;
+  description: string;
+  flag: string;
+  ideology: string;
+  relationship: RelationStatus;
+  militaryStrength: number; // 0-100
+  territory: number; // 0-100 percentage of continent
+}
 
 export interface GameState {
   year: number;
@@ -16,8 +32,17 @@ export interface GameState {
     };
     budgetSurplus: number; // in billions
     unemployment: number;
+    territoryControl: number; // Percentage of world map controlled by DWR
+    militaryReadiness: number; // 0-100
+    threatLevel: ThreatLevel;
   };
   laws: Law[];
+  neighbors: Nation[];
+  alienThreat: {
+    active: boolean;
+    sightings: number;
+    researchProgress: number;
+  };
 }
 
 export interface Law {
@@ -44,6 +69,9 @@ export const INITIAL_GAME_STATE: GameState = {
     },
     budgetSurplus: 5,
     unemployment: 8,
+    territoryControl: 20, // Starting island/territory
+    militaryReadiness: 40,
+    threatLevel: 'low',
   },
   laws: [
     // Article 1
@@ -68,7 +96,35 @@ export const INITIAL_GAME_STATE: GameState = {
     // Future Laws (Phase 2+)
     { id: 'geothermal-future', title: 'Geothermal Future Initiative', description: 'Massive investment in geothermal R&D.', article: 'Article 4', status: 'locked', phaseRequired: 2 },
     { id: 'intl-solidarity', title: 'International Solidarity Program', description: 'Aid for cooperatives worldwide.', article: 'Article 7', status: 'locked', phaseRequired: 2 },
-  ]
+    { id: 'defense-modernization', title: 'Defense Modernization Act', description: 'Upgrade military for defensive capabilities.', article: 'Article 7', status: 'locked', phaseRequired: 2 },
+  ],
+  neighbors: [
+    {
+      id: 'iron-syndicate',
+      name: 'The Iron Syndicate',
+      description: 'An aggressive, authoritarian industrial state that prioritizes production over human life. They view your worker cooperatives as a threat to their hierarchy.',
+      flag: ironSyndicateFlag,
+      ideology: 'Authoritarian Capitalism',
+      relationship: 'cold_war',
+      militaryStrength: 85,
+      territory: 35,
+    },
+    {
+      id: 'sacred-dominion',
+      name: 'The Sacred Dominion',
+      description: 'A theocratic empire ruled by a "Divine Council". They are technologically stagnant but fiercely defensive and have vast manpower.',
+      flag: sacredDominionFlag,
+      ideology: 'Theocratic Monarchy',
+      relationship: 'peace',
+      militaryStrength: 60,
+      territory: 25,
+    }
+  ],
+  alienThreat: {
+    active: false,
+    sightings: 0,
+    researchProgress: 0,
+  }
 };
 
 export const PHASE_DESCRIPTIONS = {
@@ -78,3 +134,5 @@ export const PHASE_DESCRIPTIONS = {
   4: { title: "Full Realization", years: "31-50", goal: "System stable, geothermal 80%, global model." },
   5: { title: "Geothermal Completion", years: "51-75", goal: "100% clean energy, post-scarcity beginnings." },
 };
+
+export { alienIcon };
