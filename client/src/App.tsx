@@ -10,6 +10,8 @@ import Legislation from "@/pages/legislation";
 import Economy from "@/pages/economy";
 import Energy from "@/pages/energy";
 import Military from "@/pages/military";
+import Diplomacy from "@/pages/diplomacy";
+import Research from "@/pages/research";
 
 function Router() {
   return (
@@ -19,6 +21,8 @@ function Router() {
       <Route path="/legislation" component={Legislation} />
       <Route path="/economy" component={Economy} />
       <Route path="/energy" component={Energy} />
+      <Route path="/diplomacy" component={Diplomacy} />
+      <Route path="/research" component={Research} />
       <Route path="/constitution" component={Legislation} />
       <Route component={NotFound} />
     </Switch>

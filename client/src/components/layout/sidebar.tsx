@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Scale, Landmark, Zap, ScrollText, ShieldAlert, Terminal, Activity } from "lucide-react";
+import { LayoutDashboard, Scale, Landmark, Zap, ScrollText, ShieldAlert, Terminal, Activity, Globe2, Microscope } from "lucide-react";
 import { useGame } from "@/context/game-context";
 
 export function Sidebar() {
@@ -10,6 +10,8 @@ export function Sidebar() {
   const navItems = [
     { href: "/", icon: LayoutDashboard, label: "COMMAND_DECK" },
     { href: "/military", icon: ShieldAlert, label: "WAR_ROOM" },
+    { href: "/diplomacy", icon: Globe2, label: "DIPLOMACY" },
+    { href: "/research", icon: Microscope, label: "R&D_LABS" },
     { href: "/legislation", icon: Scale, label: "LEGISLATION" },
     { href: "/economy", icon: Landmark, label: "ECONOMY_CORE" },
     { href: "/energy", icon: Zap, label: "ENERGY_GRID" },
