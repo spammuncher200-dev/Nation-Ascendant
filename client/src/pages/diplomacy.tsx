@@ -92,27 +92,27 @@ export default function Diplomacy() {
 
                                 <div className="grid grid-cols-2 gap-4 pt-2">
                                     <div className="bg-black/40 p-3 border border-white/5">
-                                        <div className="text-[10px] text-gray-500 uppercase font-mono mb-1">Military Strength</div>
+                                        <div className="text-xs text-gray-400 uppercase font-mono mb-1">Military Strength</div>
                                         <div className="flex items-end gap-2">
                                             <span className="text-lg font-bold text-white">{nation.militaryStrength}</span>
-                                            <Progress value={nation.militaryStrength} className="h-1.5 mb-1.5 bg-white/5" />
+                                            <Progress value={nation.militaryStrength} className="h-2 mb-1.5 bg-white/5" />
                                         </div>
                                     </div>
                                     <div className="bg-black/40 p-3 border border-white/5">
-                                        <div className="text-[10px] text-gray-500 uppercase font-mono mb-1">Territorial Control</div>
+                                        <div className="text-xs text-gray-400 uppercase font-mono mb-1">Territorial Control</div>
                                         <div className="flex items-end gap-2">
                                             <span className="text-lg font-bold text-white">{nation.territory}%</span>
-                                            <Progress value={nation.territory} className="h-1.5 mb-1.5 bg-white/5" />
+                                            <Progress value={nation.territory} className="h-2 mb-1.5 bg-white/5" />
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="flex gap-2 pt-2">
-                                    <Button size="sm" variant="outline" className="border-white/10 hover:border-white/30 bg-white/5 text-xs uppercase tracking-wider">
-                                        <MessageSquare className="w-3 h-3 mr-2" /> Open Comms
+                                    <Button size="sm" variant="outline" className="border-white/10 hover:border-white/30 bg-white/5 text-xs uppercase tracking-wider py-4">
+                                        <MessageSquare className="w-4 h-4 mr-2" /> Open Comms
                                     </Button>
-                                    <Button size="sm" variant="outline" className="border-red-500/20 hover:border-red-500/50 hover:bg-red-500/10 text-red-500 text-xs uppercase tracking-wider">
-                                        <AlertTriangle className="w-3 h-3 mr-2" /> Espionage
+                                    <Button size="sm" variant="outline" className="border-red-500/20 hover:border-red-500/50 hover:bg-red-500/10 text-red-500 text-xs uppercase tracking-wider py-4">
+                                        <AlertTriangle className="w-4 h-4 mr-2" /> Espionage
                                     </Button>
                                 </div>
                             </div>
@@ -150,7 +150,7 @@ export default function Diplomacy() {
                         <div className="text-2xl font-display uppercase tracking-wide text-white mb-1">
                             {gameState.stats.threatLevel}
                         </div>
-                        <p className="text-xs font-mono text-gray-500 uppercase tracking-widest">Current DEFCON Status</p>
+                        <p className="text-xs font-mono text-gray-400 uppercase tracking-widest">Current DEFCON Status</p>
                     </div>
 
                     <div className="text-left space-y-4 pt-4 border-t border-red-500/20">
@@ -159,9 +159,9 @@ export default function Diplomacy() {
                                 <span>Military Readiness</span>
                                 <span>{gameState.stats.militaryReadiness}%</span>
                             </div>
-                            <Progress value={gameState.stats.militaryReadiness} className="h-1 bg-red-950" indicatorClassName="bg-red-500" />
+                            <Progress value={gameState.stats.militaryReadiness} className="h-2 bg-red-950" indicatorClassName="bg-red-500" />
                         </div>
-                        <div className="p-3 bg-black/40 border border-red-500/20 rounded text-xs text-red-300 font-mono">
+                        <div className="p-3 bg-black/40 border border-red-500/20 rounded text-xs text-red-300 font-mono leading-relaxed">
                             intelligence suggests increased mobilization near the Iron Syndicate border. Recommend increasing readiness.
                         </div>
                     </div>
@@ -186,9 +186,9 @@ export default function Diplomacy() {
                                 <span>Xeno-Research</span>
                                 <span>{gameState.alienThreat.researchProgress}%</span>
                             </div>
-                            <Progress value={gameState.alienThreat.researchProgress} className="h-1 bg-purple-950" indicatorClassName="bg-purple-500" />
+                            <Progress value={gameState.alienThreat.researchProgress} className="h-2 bg-purple-950" indicatorClassName="bg-purple-500" />
                         </div>
-                        <p className="text-xs text-gray-500 italic text-center pt-2">
+                        <p className="text-sm text-gray-400 italic text-center pt-2">
                             "We are not alone."
                         </p>
                      </div>

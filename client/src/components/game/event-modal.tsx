@@ -20,7 +20,7 @@ export function EventModal() {
                 <AlertTriangle className="h-3 w-3" />
                 Urgent Transmission
             </div>
-            <div className="text-red-500/50 text-[10px] font-mono">
+            <div className="text-red-500 text-xs font-mono">
                 ID: {event.id.toUpperCase()}
             </div>
         </div>
@@ -38,7 +38,7 @@ export function EventModal() {
                     <DialogTitle className="text-2xl font-display uppercase tracking-wide text-white mb-2 flex items-center gap-3">
                         {event.title}
                     </DialogTitle>
-                    <DialogDescription className="text-base font-mono text-gray-300 leading-relaxed border-l-2 border-red-500/30 pl-4 py-1">
+                    <DialogDescription className="text-base font-mono text-gray-200 leading-relaxed border-l-2 border-red-500/30 pl-4 py-1">
                         {event.description}
                     </DialogDescription>
                 </motion.div>
@@ -55,17 +55,17 @@ export function EventModal() {
                         <Button
                             onClick={() => resolveEvent(index)}
                             variant="outline"
-                            className="w-full h-auto p-4 justify-start text-left border-white/10 hover:border-red-500/50 hover:bg-red-950/30 group transition-all duration-300 relative overflow-hidden"
+                            className="w-full h-auto p-5 justify-start text-left border-white/10 hover:border-red-500/50 hover:bg-red-950/30 group transition-all duration-300 relative overflow-hidden"
                         >
                             <div className="absolute inset-0 bg-gradient-to-r from-red-500/0 via-red-500/0 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                            <div className="space-y-1">
-                                <div className="font-bold text-white group-hover:text-red-400 transition-colors uppercase tracking-wide text-sm flex items-center gap-2">
-                                    <span className="w-4 h-4 rounded-full border border-white/20 flex items-center justify-center text-[10px] group-hover:border-red-500 group-hover:text-red-500">
+                            <div className="space-y-1.5 w-full">
+                                <div className="font-bold text-white group-hover:text-red-400 transition-colors uppercase tracking-wide text-sm flex items-center gap-3">
+                                    <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-xs group-hover:border-red-500 group-hover:text-red-500">
                                         {index + 1}
                                     </span>
                                     {choice.text}
                                 </div>
-                                <div className="text-xs font-mono text-gray-500 group-hover:text-gray-400 pl-6">
+                                <div className="text-xs font-mono text-gray-400 group-hover:text-gray-300 pl-8">
                                     Effect: {choice.effectDescription}
                                 </div>
                             </div>
@@ -76,7 +76,7 @@ export function EventModal() {
         </div>
         
         {/* Footer Status */}
-        <div className="bg-black border-t border-white/5 p-2 px-4 flex justify-between items-center text-[10px] font-mono text-gray-600 uppercase tracking-wider">
+        <div className="bg-black border-t border-white/5 p-3 px-4 flex justify-between items-center text-xs font-mono text-gray-500 uppercase tracking-wider">
             <span>Awaiting Executive Decision...</span>
             <span>Auth: CMD-Override</span>
         </div>

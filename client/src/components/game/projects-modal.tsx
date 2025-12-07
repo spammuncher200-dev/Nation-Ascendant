@@ -45,8 +45,8 @@ export function ProjectsModal({ open, onOpenChange }: { open: boolean; onOpenCha
                 </DialogDescription>
             </div>
             <div className="text-right">
-                <div className="text-[10px] uppercase text-gray-500 font-mono">Available Treasury</div>
-                <div className={`text-xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
+                <div className="text-xs uppercase text-gray-400 font-mono mb-1">Available Treasury</div>
+                <div className={`text-2xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
                     ${gameState.stats.treasury.toFixed(1)}B
                 </div>
             </div>
@@ -75,38 +75,38 @@ export function ProjectsModal({ open, onOpenChange }: { open: boolean; onOpenCha
                         )}
 
                         <div className="flex justify-between items-start mb-4">
-                            <Badge variant="outline" className={`font-mono uppercase tracking-widest text-[10px] ${getColor(project.category)}`}>
+                            <Badge variant="outline" className={`font-mono uppercase tracking-widest text-xs py-1 ${getColor(project.category)}`}>
                                 <span className="mr-2">{getIcon(project.category)}</span>
                                 {project.category}
                             </Badge>
                             
                             {project.status === 'completed' && (
-                                <Badge variant="outline" className="border-green-500 text-green-500 bg-green-500/10 font-mono text-[10px] uppercase">
+                                <Badge variant="outline" className="border-green-500 text-green-500 bg-green-500/10 font-mono text-xs uppercase py-1">
                                     <CheckCircle2 className="w-3 h-3 mr-1" /> Completed
                                 </Badge>
                             )}
                             {project.status === 'locked' && (
-                                <Badge variant="outline" className="border-gray-500 text-gray-500 bg-gray-500/10 font-mono text-[10px] uppercase">
+                                <Badge variant="outline" className="border-gray-500 text-gray-500 bg-gray-500/10 font-mono text-xs uppercase py-1">
                                     <Lock className="w-3 h-3 mr-1" /> Locked
                                 </Badge>
                             )}
                         </div>
 
-                        <h3 className="text-lg font-bold text-white mb-2 font-display uppercase tracking-wide">{project.title}</h3>
-                        <p className="text-sm text-gray-400 mb-4 h-10 line-clamp-2">{project.description}</p>
+                        <h3 className="text-xl font-bold text-white mb-2 font-display uppercase tracking-wide">{project.title}</h3>
+                        <p className="text-sm text-gray-300 mb-4 h-10 line-clamp-2 leading-relaxed">{project.description}</p>
 
                         <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-2 text-xs font-mono text-gray-500">
+                            <div className="grid grid-cols-2 gap-2 text-sm font-mono text-gray-400">
                                 <div className="flex items-center gap-2">
                                     <span className="text-amber-500">$</span> Cost: {project.cost}B
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Clock className="w-3 h-3" /> Duration: {project.duration} Years
+                                    <Clock className="w-4 h-4" /> {project.duration} Years
                                 </div>
                             </div>
 
-                            <div className="bg-black/40 rounded p-2 text-xs text-gray-300 border border-white/5">
-                                <span className="text-primary font-bold uppercase text-[10px] mr-2">Effect:</span>
+                            <div className="bg-black/40 rounded p-3 text-sm text-gray-200 border border-white/10">
+                                <span className="text-primary font-bold uppercase text-xs mr-2">Effect:</span>
                                 {project.effectDescription}
                             </div>
 

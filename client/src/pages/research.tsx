@@ -57,10 +57,11 @@ export default function Research() {
                                     level === 1 ? 'border-cyan-500/30' : 'border-white/5 opacity-70'
                                 }`}>
                                     {level > 1 && (
-                                        <div className="absolute inset-0 bg-black/60 z-10 flex items-center justify-center backdrop-blur-[1px]">
-                                            <div className="flex flex-col items-center gap-2 text-gray-500">
-                                                <Lock className="w-6 h-6" />
-                                                <span className="text-xs font-mono uppercase tracking-widest">Locked</span>
+                                        <div className="absolute inset-0 bg-black/80 z-10 flex items-center justify-center backdrop-blur-sm">
+                                            <div className="flex flex-col items-center gap-2 text-gray-400">
+                                                <Lock className="w-8 h-8" />
+                                                <span className="text-sm font-mono uppercase tracking-widest">Locked</span>
+                                                <span className="text-xs text-gray-600">Requires previous tier</span>
                                             </div>
                                         </div>
                                     )}
@@ -81,18 +82,18 @@ export default function Research() {
                                         <CardTitle className="text-xl font-display uppercase tracking-wide text-white">
                                             {cat.name} {level === 1 ? 'Fundamentals' : level === 2 ? 'Advanced' : level === 3 ? 'Experimental' : 'Singularity'}
                                         </CardTitle>
-                                        <CardDescription className="font-mono text-xs">
+                                        <CardDescription className="font-mono text-xs text-gray-400">
                                             Unlocks new capabilities for national infrastructure.
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-4">
-                                            <div className="p-3 bg-white/5 rounded border border-white/5 text-xs text-gray-300">
-                                                <span className="text-cyan-500 font-bold uppercase text-[10px] mr-2">Benefit:</span>
+                                            <div className="p-3 bg-white/5 rounded border border-white/5 text-sm text-gray-300">
+                                                <span className="text-cyan-500 font-bold uppercase text-xs mr-2">Benefit:</span>
                                                 Increases efficiency by {level * 15}%
                                             </div>
                                             {level === 2 && (
-                                                <Button className="w-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500 text-gray-300 hover:text-white uppercase tracking-widest text-xs">
+                                                <Button className="w-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500 text-gray-300 hover:text-white uppercase tracking-widest text-xs py-4">
                                                     Start Research (50B)
                                                 </Button>
                                             )}
@@ -118,16 +119,16 @@ export default function Research() {
                  <CardContent className="pt-6 space-y-6">
                      <div className="text-center">
                          <div className="text-4xl font-mono font-bold text-white mb-1">12.5%</div>
-                         <div className="text-xs font-mono text-gray-500 uppercase tracking-widest">Annual Progress</div>
+                         <div className="text-xs font-mono text-gray-400 uppercase tracking-widest">Annual Progress</div>
                      </div>
                      <div className="space-y-2">
                          <div className="flex justify-between text-xs font-mono text-gray-400 uppercase">
                              <span>Budget Allocation</span>
                              <span>15%</span>
                          </div>
-                         <Progress value={15} className="h-1 bg-cyan-950" indicatorClassName="bg-cyan-500" />
+                         <Progress value={15} className="h-2 bg-cyan-950" indicatorClassName="bg-cyan-500" />
                      </div>
-                     <p className="text-xs text-gray-400 leading-relaxed border-l-2 border-cyan-500/20 pl-3">
+                     <p className="text-sm text-gray-400 leading-relaxed border-l-2 border-cyan-500/20 pl-3">
                          Current research funding is adequate but could be increased to accelerate Tier 2 breakthroughs.
                      </p>
                  </CardContent>
