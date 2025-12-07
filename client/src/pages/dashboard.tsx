@@ -51,10 +51,16 @@ export default function Dashboard() {
                     OPERATIONAL
                 </div>
             </div>
+            <div className="bg-black/40 border border-white/10 px-4 py-2 rounded text-right">
+                <div className="text-[10px] text-gray-500 font-mono uppercase">Treasury</div>
+                <div className={`text-xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
+                    ${gameState.stats.treasury.toFixed(1)}B
+                </div>
+            </div>
             <Button 
               size="lg" 
               onClick={advanceTurn} 
-              disabled={isAdvancing}
+              disabled={isAdvancing || gameState.gameOver}
               className="bg-primary hover:bg-primary/90 text-white font-bold shadow-[0_0_20px_rgba(220,38,38,0.3)] hover:shadow-[0_0_30px_rgba(220,38,38,0.5)] transition-all active:scale-95 border border-primary/50 uppercase tracking-widest"
             >
               {isAdvancing ? "Processing..." : "Advance Year"} 
@@ -62,6 +68,27 @@ export default function Dashboard() {
             </Button>
         </div>
       </div>
+
+      {gameState.gameOver && (
+        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-8 backdrop-blur-md">
+            <div className="max-w-2xl w-full border-2 border-red-500 bg-zinc-950 p-8 shadow-[0_0_100px_rgba(220,38,38,0.5)] text-center relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-2 bg-red-500 animate-pulse" />
+                <AlertTriangle className="w-24 h-24 text-red-500 mx-auto mb-6 animate-bounce" />
+                <h2 className="text-6xl font-display text-red-500 mb-4 uppercase tracking-tighter">System Failure</h2>
+                <h3 className="text-2xl font-mono text-white mb-6 border-b border-red-900 pb-4">Regime Collapse Imminent</h3>
+                <p className="text-xl text-gray-400 mb-8 font-mono">{gameState.gameOverReason}</p>
+                <div className="text-sm text-red-900/50 font-mono uppercase tracking-widest">
+                    Session Terminated // Reload Required
+                </div>
+                <Button 
+                    onClick={() => window.location.reload()}
+                    className="mt-8 w-full bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-widest h-14 text-lg"
+                >
+                    Reboot System
+                </Button>
+            </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard 

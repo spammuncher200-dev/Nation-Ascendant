@@ -74,16 +74,53 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
         stats.workerOwnership = Math.min(100, stats.workerOwnership + (newPhase * 1.5));
         stats.carbonEmissions = Math.max(10, stats.carbonEmissions - 2);
-        stats.approval = Math.min(100, Math.max(0, stats.approval + (Math.random() * 4 - 1)));
+        
+        // Calculate Law Upkeep
+        const activeLaws = prev.laws.filter(l => l.status === 'enacted');
+        const totalUpkeep = activeLaws.reduce((sum, law) => sum + law.upkeep, 0);
 
         // Economic Simulation
         // As worker ownership grows, unemployment tends to drop (stability)
         stats.unemployment = Math.max(2, stats.unemployment - (stats.workerOwnership / 200) + (Math.random() * 0.5 - 0.2));
         
-        // Budget Surplus fluctuates based on economic health vs military spending
-        const militaryCost = stats.militaryReadiness / 20;
-        const economicOutput = 5 + (stats.workerOwnership / 10);
-        stats.budgetSurplus = Math.max(-10, economicOutput - militaryCost + (Math.random() * 2 - 1));
+        // Budget Calculation
+        const militaryCost = stats.militaryReadiness / 10; // Increased military cost
+        const economicOutput = 5 + (stats.workerOwnership / 5) + (stats.territoryControl / 2); // Revenue
+        const yearlyBalance = economicOutput - militaryCost - totalUpkeep;
+        
+        stats.budgetSurplus = yearlyBalance;
+        stats.treasury = Math.max(-50, stats.treasury + yearlyBalance);
+
+        // Dynamic Approval
+        let approvalChange = Math.random() * 4 - 2; // Natural fluctuation
+        if (yearlyBalance < 0) approvalChange -= 2; // Deficit hurts approval
+        if (stats.unemployment > 10) approvalChange -= 3; // High unemployment hurts
+        if (stats.treasury < 0) approvalChange -= 5; // Bankruptcy hurts a lot
+
+        stats.approval = Math.min(100, Math.max(0, stats.approval + approvalChange));
+
+        // Revolution / Game Over Logic
+        if (stats.approval < 15) {
+             newLogs.unshift({ id: Math.random().toString(), year: newYear, message: "GAME OVER: The government has been overthrown by mass riots.", type: 'general' });
+             return {
+                 ...prev,
+                 gameOver: true,
+                 gameOverReason: "Public Approval Collapse: The people have risen up against your rule.",
+                 year: newYear,
+                 logs: newLogs
+             };
+        }
+
+        if (stats.treasury < -40) {
+             newLogs.unshift({ id: Math.random().toString(), year: newYear, message: "GAME OVER: National Bankruptcy declared. International banks have seized control.", type: 'economy' });
+             return {
+                 ...prev,
+                 gameOver: true,
+                 gameOverReason: "Economic Collapse: The nation is bankrupt and dissolved.",
+                 year: newYear,
+                 logs: newLogs
+             };
+        }
 
         // Threat Level Dynamic
         const threatRoll = Math.random();

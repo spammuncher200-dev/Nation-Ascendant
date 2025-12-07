@@ -28,42 +28,63 @@ export default function Military() {
   }, []);
 
   const handleMobilize = () => {
+    const cost = 5;
+    if (gameState.stats.treasury < cost) {
+         toast({ title: "Insufficient Funds", description: "Cannot afford mobilization costs.", variant: "destructive" });
+         return;
+    }
     setGameState(prev => ({
       ...prev,
       stats: {
         ...prev.stats,
-        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 10)
+        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 10),
+        treasury: prev.stats.treasury - cost
       }
     }));
     toast({
       title: "Forces Mobilized",
-      description: "Military readiness increased. Troops are on high alert.",
+      description: `Military readiness increased. Cost: $${cost}B.`,
       className: "bg-red-950 border-red-800 text-red-100",
     });
   };
 
   const handleFortify = () => {
+    const cost = 2;
+    if (gameState.stats.treasury < cost) {
+         toast({ title: "Insufficient Funds", description: "Cannot afford fortification costs.", variant: "destructive" });
+         return;
+    }
     setGameState(prev => ({
       ...prev,
       stats: {
         ...prev.stats,
-        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 5)
+        militaryReadiness: Math.min(100, prev.stats.militaryReadiness + 5),
+        treasury: prev.stats.treasury - cost
       }
     }));
     toast({
       title: "Defenses Fortified",
-      description: "Defensive positions strengthened across all sectors.",
+      description: `Defensive positions strengthened. Cost: $${cost}B.`,
       className: "bg-blue-950 border-blue-800 text-blue-100",
     });
   };
 
   const handleFundXenoBiology = () => {
+    const cost = 10;
+    if (gameState.stats.treasury < cost) {
+         toast({ title: "Insufficient Funds", description: "Cannot afford research costs.", variant: "destructive" });
+         return;
+    }
     if (gameState.alienThreat.researchProgress >= 100) {
         toast({ title: "Research Complete", description: "We have learned all we can for now.", variant: "default" });
         return;
     }
     setGameState(prev => ({
         ...prev,
+        stats: {
+            ...prev.stats,
+            treasury: prev.stats.treasury - cost
+        },
         alienThreat: {
             ...prev.alienThreat,
             researchProgress: Math.min(100, prev.alienThreat.researchProgress + 10)
@@ -71,7 +92,7 @@ export default function Military() {
     }));
     toast({
         title: "Research Funded",
-        description: "Scientists are analyzing the signal patterns.",
+        description: `Scientists are analyzing the signal patterns. Cost: $${cost}B.`,
         className: "bg-purple-950 border-purple-800 text-purple-100",
     });
   };
@@ -87,6 +108,36 @@ export default function Military() {
   const handleAction = (action: string, targetId: string) => {
     // Simulation Logic for Map Conquest
     if (action === 'conquer' && selectedSector) {
+        const cost = 25; // High cost for invasion
+        if (gameState.stats.treasury < cost) {
+            toast({ title: "Insufficient Funds", description: `Invasion requires $${cost}B in war funding.`, variant: "destructive" });
+            return;
+        }
+
+        // Harder Invasion Logic
+        const successChance = (gameState.stats.militaryReadiness / 120); // Even at 100 readiness, only 83% chance
+        const roll = Math.random();
+        
+        if (roll > successChance) {
+             // FAILED INVASION
+             setGameState(prev => ({
+                ...prev,
+                stats: {
+                    ...prev.stats,
+                    treasury: prev.stats.treasury - cost,
+                    militaryReadiness: Math.max(0, prev.stats.militaryReadiness - 20), // Heavy losses
+                    approval: Math.max(0, prev.stats.approval - 10) // Public anger
+                }
+            }));
+            toast({
+                title: "Invasion FAILED",
+                description: `Our forces were repelled at ${selectedSector.name}. Heavy casualties sustained. Public approval dropping.`,
+                className: "bg-red-600 text-white font-bold border-red-900",
+            });
+            return;
+        }
+
+        // SUCCESSFUL INVASION
         setGameState(prev => {
             const newSectors = prev.mapSectors.map(s => 
                 s.id === selectedSector.id ? { ...s, ownerId: 'dwr' } : s
@@ -100,14 +151,16 @@ export default function Military() {
                 stats: {
                     ...prev.stats,
                     territoryControl: Math.round((dwrCount / totalSectors) * 100),
-                    militaryReadiness: Math.max(0, prev.stats.militaryReadiness - 10) // Cost to invade
+                    militaryReadiness: Math.max(0, prev.stats.militaryReadiness - 15), // Cost to invade
+                    treasury: prev.stats.treasury - cost,
+                    approval: Math.min(100, prev.stats.approval + 5) // Victory boost
                 }
             };
         });
         toast({
             title: "Sector Conquered",
             description: `Invasion of ${selectedSector.name} successful! Territory claimed for the Republic.`,
-            className: "bg-red-950 border-red-800 text-red-100",
+            className: "bg-green-950 border-green-800 text-green-100",
         });
         setSelectedSector(null);
         return;
@@ -156,6 +209,12 @@ export default function Military() {
             </h2>
           </div>
           <div className="flex gap-4 items-center">
+            <div className="bg-black/40 border border-white/10 px-4 py-2 rounded text-right">
+                <div className="text-[10px] text-gray-500 font-mono uppercase">War Chest</div>
+                <div className={`text-xl font-mono font-bold ${gameState.stats.treasury < 0 ? 'text-red-500' : 'text-amber-500'}`}>
+                    ${gameState.stats.treasury.toFixed(1)}B
+                </div>
+            </div>
             <div className="text-right">
                 <div className="text-4xl font-mono font-bold text-white">{currentTime.toLocaleTimeString([], { hour12: false })}</div>
                 <div className="text-xs text-green-600 uppercase tracking-widest">{currentTime.toLocaleDateString()} // SECTOR 7 TIME</div>

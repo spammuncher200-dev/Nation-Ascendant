@@ -46,6 +46,7 @@ export interface GameState {
     territoryControl: number; // Percentage of world map controlled by DWR
     militaryReadiness: number; // 0-100
     threatLevel: ThreatLevel;
+    treasury: number; // Billions of dollars
   };
   laws: Law[];
   neighbors: Nation[];
@@ -55,6 +56,8 @@ export interface GameState {
     researchProgress: number;
   };
   mapSectors: Sector[];
+  gameOver?: boolean;
+  gameOverReason?: string;
 }
 
 export interface Sector {
@@ -92,6 +95,10 @@ export interface Law {
   article: string;
   status: 'enacted' | 'pending' | 'locked';
   phaseRequired: number;
+  cost: number; // Billions to enact
+  upkeep: number; // Billions per year
+  approvalEffect: number; // Immediate change
+  stabilityEffect: number; // Immediate change
 }
 
 export const INITIAL_GAME_STATE: GameState = {
@@ -114,31 +121,38 @@ export const INITIAL_GAME_STATE: GameState = {
     territoryControl: 20, // Starting island/territory
     militaryReadiness: 40,
     threatLevel: 'low',
+    treasury: 50, // Starting money
   },
   laws: [
     // Article 1
-    { id: 'rights-charter', title: 'The Rights Charter', description: 'Fundamental rights including speech, assembly, and healthcare.', article: 'Article 1', status: 'enacted', phaseRequired: 1 },
-    { id: 'tyranny-protection', title: 'Protection Against Tyranny', description: 'Checks and balances on power.', article: 'Article 1', status: 'enacted', phaseRequired: 1 },
+    { id: 'rights-charter', title: 'The Rights Charter', description: 'Fundamental rights including speech, assembly, and healthcare.', article: 'Article 1', status: 'enacted', phaseRequired: 1, cost: 0, upkeep: 1, approvalEffect: 10, stabilityEffect: 5 },
+    { id: 'tyranny-protection', title: 'Protection Against Tyranny', description: 'Checks and balances on power.', article: 'Article 1', status: 'enacted', phaseRequired: 1, cost: 0, upkeep: 0, approvalEffect: 5, stabilityEffect: 10 },
     
     // Article 2
-    { id: 'worker-ownership', title: 'Worker Ownership Foundation Act', description: 'Mandatory conversion to cooperatives for large businesses.', article: 'Article 2', status: 'pending', phaseRequired: 1 },
-    { id: 'fair-share', title: 'Fair Share Mandate', description: 'Profit sharing for companies >$100M profit.', article: 'Article 2', status: 'pending', phaseRequired: 1 },
+    { id: 'worker-ownership', title: 'Worker Ownership Foundation Act', description: 'Mandatory conversion to cooperatives for large businesses.', article: 'Article 2', status: 'pending', phaseRequired: 1, cost: 15, upkeep: 2, approvalEffect: 15, stabilityEffect: -5 },
+    { id: 'fair-share', title: 'Fair Share Mandate', description: 'Profit sharing for companies >$100M profit.', article: 'Article 2', status: 'pending', phaseRequired: 1, cost: 5, upkeep: 0, approvalEffect: 8, stabilityEffect: -2 },
     
     // Article 3
-    { id: 'universal-healthcare', title: 'Universal Healthcare Act', description: 'Free healthcare for all citizens.', article: 'Article 3', status: 'pending', phaseRequired: 1 },
-    { id: 'housing-security', title: 'Housing Security Act', description: 'Public housing and rent controls.', article: 'Article 3', status: 'pending', phaseRequired: 1 },
+    { id: 'universal-healthcare', title: 'Universal Healthcare Act', description: 'Free healthcare for all citizens.', article: 'Article 3', status: 'pending', phaseRequired: 1, cost: 25, upkeep: 10, approvalEffect: 20, stabilityEffect: 5 },
+    { id: 'housing-security', title: 'Housing Security Act', description: 'Public housing and rent controls.', article: 'Article 3', status: 'pending', phaseRequired: 1, cost: 20, upkeep: 5, approvalEffect: 15, stabilityEffect: 5 },
     
     // Article 4
-    { id: 'climate-emergency', title: 'Climate Emergency Response', description: 'Ban new fossil fuels, mandatory emission cuts.', article: 'Article 4', status: 'pending', phaseRequired: 1 },
-    { id: 'clean-energy', title: 'Clean Energy Transition', description: 'Nuclear as primary transition source.', article: 'Article 4', status: 'pending', phaseRequired: 1 },
+    { id: 'climate-emergency', title: 'Climate Emergency Response', description: 'Ban new fossil fuels, mandatory emission cuts.', article: 'Article 4', status: 'pending', phaseRequired: 1, cost: 30, upkeep: 5, approvalEffect: 5, stabilityEffect: -5 },
+    { id: 'clean-energy', title: 'Clean Energy Transition', description: 'Nuclear as primary transition source.', article: 'Article 4', status: 'pending', phaseRequired: 1, cost: 40, upkeep: 8, approvalEffect: 10, stabilityEffect: 2 },
     
     // Article 5
-    { id: 'justice-reform', title: 'Fair Justice Reform', description: 'Rehabilitation over punishment.', article: 'Article 5', status: 'pending', phaseRequired: 1 },
+    { id: 'justice-reform', title: 'Fair Justice Reform', description: 'Rehabilitation over punishment.', article: 'Article 5', status: 'pending', phaseRequired: 1, cost: 10, upkeep: 3, approvalEffect: 5, stabilityEffect: 2 },
     
+    // Article 6 - New Negative/Hard Choices
+    { id: 'austerity-measures', title: 'National Austerity Act', description: 'Severe budget cuts to social services to save money.', article: 'Article 6', status: 'pending', phaseRequired: 1, cost: 0, upkeep: -15, approvalEffect: -25, stabilityEffect: -10 },
+    { id: 'military-draft', title: 'Emergency Conscription', description: 'Mandatory military service for all citizens.', article: 'Article 6', status: 'pending', phaseRequired: 1, cost: 5, upkeep: 5, approvalEffect: -30, stabilityEffect: -15 },
+    { id: 'state-media', title: 'State Information Control', description: 'Government control of media to boost stability.', article: 'Article 6', status: 'pending', phaseRequired: 1, cost: 10, upkeep: 2, approvalEffect: -10, stabilityEffect: 15 },
+    { id: 'luxury-tax', title: 'Ultra-Luxury Tax', description: 'Heavy taxes on the ultra-wealthy.', article: 'Article 6', status: 'pending', phaseRequired: 1, cost: 2, upkeep: -10, approvalEffect: 5, stabilityEffect: -5 },
+
     // Future Laws (Phase 2+)
-    { id: 'geothermal-future', title: 'Geothermal Future Initiative', description: 'Massive investment in geothermal R&D.', article: 'Article 4', status: 'locked', phaseRequired: 2 },
-    { id: 'intl-solidarity', title: 'International Solidarity Program', description: 'Aid for cooperatives worldwide.', article: 'Article 7', status: 'locked', phaseRequired: 2 },
-    { id: 'defense-modernization', title: 'Defense Modernization Act', description: 'Upgrade military for defensive capabilities.', article: 'Article 7', status: 'locked', phaseRequired: 2 },
+    { id: 'geothermal-future', title: 'Geothermal Future Initiative', description: 'Massive investment in geothermal R&D.', article: 'Article 4', status: 'locked', phaseRequired: 2, cost: 100, upkeep: 5, approvalEffect: 10, stabilityEffect: 5 },
+    { id: 'intl-solidarity', title: 'International Solidarity Program', description: 'Aid for cooperatives worldwide.', article: 'Article 7', status: 'locked', phaseRequired: 2, cost: 20, upkeep: 5, approvalEffect: 5, stabilityEffect: 5 },
+    { id: 'defense-modernization', title: 'Defense Modernization Act', description: 'Upgrade military for defensive capabilities.', article: 'Article 7', status: 'locked', phaseRequired: 2, cost: 50, upkeep: 10, approvalEffect: 5, stabilityEffect: 10 },
   ],
   neighbors: [
     {
