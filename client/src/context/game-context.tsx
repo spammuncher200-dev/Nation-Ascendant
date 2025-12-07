@@ -47,6 +47,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
         stats.carbonEmissions = Math.max(10, stats.carbonEmissions - 2);
         stats.approval = Math.min(100, Math.max(0, stats.approval + (Math.random() * 4 - 1)));
 
+        // Economic Simulation
+        // As worker ownership grows, unemployment tends to drop (stability)
+        stats.unemployment = Math.max(2, stats.unemployment - (stats.workerOwnership / 200) + (Math.random() * 0.5 - 0.2));
+        
+        // Budget Surplus fluctuates based on economic health vs military spending
+        const militaryCost = stats.militaryReadiness / 20;
+        const economicOutput = 5 + (stats.workerOwnership / 10);
+        stats.budgetSurplus = Math.max(-10, economicOutput - militaryCost + (Math.random() * 2 - 1));
+
+        // Threat Level Dynamic
+        const threatRoll = Math.random();
+        if (threatRoll > 0.9 && stats.threatLevel === 'low') stats.threatLevel = 'elevated';
+        if (threatRoll > 0.95 && stats.threatLevel === 'elevated') stats.threatLevel = 'critical';
+        
+        // Military deterrence
+        if (stats.militaryReadiness > 80 && stats.threatLevel === 'critical') stats.threatLevel = 'elevated';
+        if (stats.militaryReadiness > 60 && stats.threatLevel === 'elevated') stats.threatLevel = 'low';
+
         return {
           ...prev,
           year: newYear,

@@ -1,31 +1,39 @@
 import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { INITIAL_GAME_STATE } from "@/lib/game-data";
+import { useGame } from "@/context/game-context";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { TrendingUp, Users, Building2, Wallet } from "lucide-react";
 
 export default function Economy() {
-  // Mock data for economy simulation
+  const { gameState } = useGame();
+
+  // Dynamic economy simulation based on game state
   const wealthData = [
-    { name: 'Top 1%', value: 15, fill: '#ef4444' },
-    { name: 'Top 10%', value: 25, fill: '#f59e0b' },
-    { name: 'Middle 40%', value: 40, fill: '#22c55e' },
-    { name: 'Bottom 50%', value: 20, fill: '#3b82f6' },
+    { name: 'Top 1%', value: Math.max(5, 15 - (gameState.stats.workerOwnership / 10)), fill: '#ef4444' },
+    { name: 'Top 10%', value: Math.max(15, 25 - (gameState.stats.workerOwnership / 10)), fill: '#f59e0b' },
+    { name: 'Middle 40%', value: Math.min(60, 40 + (gameState.stats.workerOwnership / 10)), fill: '#22c55e' },
+    { name: 'Bottom 50%', value: Math.min(40, 20 + (gameState.stats.workerOwnership / 10)), fill: '#3b82f6' },
   ];
 
   const sectorData = [
-    { name: 'Private', value: 65, fill: '#6b7280' },
-    { name: 'Cooperative', value: 35, fill: '#f59e0b' },
+    { name: 'Private', value: 100 - gameState.stats.workerOwnership, fill: '#6b7280' },
+    { name: 'Cooperative', value: gameState.stats.workerOwnership, fill: '#f59e0b' },
   ];
 
+  const baseWage = 24.50;
+  const wageGrowth = (gameState.year - 1) * 1.5;
+  const currentMinWage = baseWage + wageGrowth;
+
   const wageData = [
-    { year: '2024', min: 20, avg: 35, exec: 400 },
-    { year: '2025', min: 22, avg: 38, exec: 350 },
-    { year: '2026', min: 24, avg: 42, exec: 280 },
-    { year: '2027', min: 26, avg: 45, exec: 200 },
-    { year: '2028', min: 28, avg: 48, exec: 150 },
+    { year: `Year ${gameState.year}`, min: currentMinWage, avg: currentMinWage * 1.5, exec: Math.max(100, 400 - (gameState.stats.workerOwnership * 2)) },
+    { year: `Year ${gameState.year + 1}`, min: currentMinWage + 1.5, avg: (currentMinWage + 1.5) * 1.5, exec: Math.max(90, 380 - (gameState.stats.workerOwnership * 2.1)) },
+    { year: `Year ${gameState.year + 2}`, min: currentMinWage + 3, avg: (currentMinWage + 3) * 1.5, exec: Math.max(80, 360 - (gameState.stats.workerOwnership * 2.2)) },
+    { year: `Year ${gameState.year + 3}`, min: currentMinWage + 4.5, avg: (currentMinWage + 4.5) * 1.5, exec: Math.max(70, 340 - (gameState.stats.workerOwnership * 2.3)) },
+    { year: `Year ${gameState.year + 4}`, min: currentMinWage + 6, avg: (currentMinWage + 6) * 1.5, exec: Math.max(60, 320 - (gameState.stats.workerOwnership * 2.4)) },
   ];
+
+  const unionDensity = Math.min(98, 45 + (gameState.stats.workerOwnership / 2) + (gameState.stats.approval / 5));
 
   return (
     <Layout>
@@ -44,7 +52,7 @@ export default function Economy() {
                 </div>
                 <div>
                     <div className="text-sm text-muted-foreground">Minimum Wage</div>
-                    <div className="text-2xl font-bold">$24.50/hr</div>
+                    <div className="text-2xl font-bold">${currentMinWage.toFixed(2)}/hr</div>
                 </div>
             </CardContent>
         </Card>
@@ -55,7 +63,7 @@ export default function Economy() {
                 </div>
                 <div>
                     <div className="text-sm text-muted-foreground">Cooperative Density</div>
-                    <div className="text-2xl font-bold">35%</div>
+                    <div className="text-2xl font-bold">{gameState.stats.workerOwnership.toFixed(1)}%</div>
                 </div>
             </CardContent>
         </Card>
@@ -66,7 +74,7 @@ export default function Economy() {
                 </div>
                 <div>
                     <div className="text-sm text-muted-foreground">Union Membership</div>
-                    <div className="text-2xl font-bold">82%</div>
+                    <div className="text-2xl font-bold">{unionDensity.toFixed(1)}%</div>
                 </div>
             </CardContent>
         </Card>
@@ -76,7 +84,7 @@ export default function Economy() {
         <Card>
             <CardHeader>
                 <CardTitle>Wage Gap Reduction</CardTitle>
-                <CardDescription>Tracking the ratio between lowest and highest paid workers</CardDescription>
+                <CardDescription>Tracking the ratio between lowest and highest paid workers (Projected)</CardDescription>
             </CardHeader>
             <CardContent className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
